@@ -1,0 +1,158 @@
+import Link from "next/link";
+import { requireStaff } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { APPT_SELECT, listBarbers, normalizeAppt } from "@/lib/admin/queries";
+import { Card, EmptyState, PageHeader } from "@/components/ui/card";
+import { StatusBadge } from "@/components/admin/status";
+import { RevenueChart, TopServicesChart } from "@/components/admin/charts";
+import { PAYMENT_METHOD_LABEL, addDaysKey, fmtTime, localDateKey, localToIso, money } from "@/lib/format";
+import type { PaymentMethod } from "@/lib/types";
+
+export const metadata = { title: "Dashboard" };
+
+interface Stats {
+  counts: Record<string, number>;
+  today: { appointments: number; pending_requests: number };
+  customers_total: number;
+  revenue: null | { period_cents: number; today_cents: number; month_cents: number; pending_cents: number;
+    daily: { day: string; cents: number }[]; by_method: { method: PaymentMethod; cents: number }[] };
+  by_barber: { barber_id: string; name: string; completed: number; confirmed: number; no_show: number; revenue_cents: number | null }[];
+  top_services: { service_id: string; name: string; count: number; revenue_cents: number | null }[];
+}
+
+function Stat({ label, value, hint, href }: { label: string; value: string | number; hint?: string; href?: string }) {
+  const inner = (
+    <Card className="h-full">
+      <p className="text-xs uppercase tracking-wider text-smoke">{label}</p>
+      <p className="mt-1 font-display text-4xl text-bone">{value}</p>
+      {hint && <p className="text-xs text-smoke">{hint}</p>}
+    </Card>
+  );
+  return href ? <Link href={href} className="block hover:brightness-110">{inner}</Link> : inner;
+}
+
+export default async function Dashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const staff = await requireStaff();
+  const sp = await searchParams;
+  const today = localDateKey();
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(sp.de ?? "") ? sp.de! : `${today.slice(0, 8)}01`;
+  const to = /^\d{4}-\d{2}-\d{2}$/.test(sp.ate ?? "") ? sp.ate! : today;
+  const general = staff.can("reports.view");
+  const barber = general ? (sp.barbeiro || null) : staff.barberId;
+
+  const sb = await createClient();
+  const [{ data: stats, error }, barbers, todayList] = await Promise.all([
+    sb.rpc("dashboard_stats", { p_from: from, p_to: to, p_barber: barber }),
+    general ? listBarbers() : Promise.resolve([]),
+    (() => {
+      let q = sb.from("appointments").select(APPT_SELECT).gte("starts_at", localToIso(today, "00:00"))
+        .lt("starts_at", localToIso(addDaysKey(today, 1), "00:00")).in("status", ["pending", "confirmed", "completed", "no_show"]).order("starts_at");
+      if (barber) q = q.eq("barber_id", barber);
+      return q;
+    })(),
+  ]);
+  if (error || !stats) {
+    return <EmptyState title="Não foi possível carregar o dashboard" text={staff.barberId || general ? "Tente novamente." : "Seu usuário ainda não está vinculado a um profissional. Fale com o proprietário."} />;
+  }
+  const s = stats as Stats;
+
+  // Série diária completa (dias sem receita = 0)
+  const daily: { label: string; cents: number }[] = [];
+  if (s.revenue) {
+    const map = new Map(s.revenue.daily.map((d) => [d.day, d.cents]));
+    for (let d = from, i = 0; d <= to && i < 370; d = addDaysKey(d, 1), i++) daily.push({ label: `${d.slice(8)}/${d.slice(5, 7)}`, cents: map.get(d) ?? 0 });
+  }
+  const appts = (todayList.data ?? []).map(normalizeAppt);
+
+  return (
+    <>
+      <PageHeader title={general ? "Dashboard" : `Olá, ${staff.name.split(" ")[0]}`} description="Números do período selecionado. Receita considera apenas pagamentos confirmados." />
+      {sp.erro === "permissao" && <p className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">Você não tem permissão para acessar aquela página.</p>}
+
+      <form className="mb-6 flex flex-wrap items-end gap-2 text-sm" action="/admin">
+        <label className="space-y-1"><span className="block text-xs text-smoke">De</span><input type="date" name="de" defaultValue={from} className="rounded-lg border border-steel bg-coal px-2 py-1.5" /></label>
+        <label className="space-y-1"><span className="block text-xs text-smoke">Até</span><input type="date" name="ate" defaultValue={to} className="rounded-lg border border-steel bg-coal px-2 py-1.5" /></label>
+        {general && (
+          <label className="space-y-1"><span className="block text-xs text-smoke">Profissional</span>
+            <select name="barbeiro" defaultValue={sp.barbeiro ?? ""} className="rounded-lg border border-steel bg-coal px-2 py-1.5">
+              <option value="">Todos</option>{barbers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          </label>
+        )}
+        <button className="rounded-lg bg-steel px-3 py-1.5">Aplicar</button>
+        <Link href="/admin" className="px-2 py-1.5 text-smoke hover:text-bone">Mês atual</Link>
+      </form>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Agendamentos hoje" value={s.today.appointments} href="/admin/agenda" />
+        <Stat label="Solicitações pendentes" value={s.today.pending_requests} href={staff.can("appointments.manage") ? "/admin/solicitacoes" : undefined} />
+        <Stat label="Confirmados (período)" value={s.counts.confirmed} />
+        <Stat label="Concluídos (período)" value={s.counts.completed} />
+        <Stat label="Cancelamentos" value={s.counts.cancelled} hint={`${s.counts.rejected} recusados · ${s.counts.no_show} faltas`} />
+        <Stat label={general ? "Clientes cadastrados" : "Meus clientes"} value={s.customers_total} />
+        {s.revenue && <>
+          <Stat label="Faturamento hoje" value={money(s.revenue.today_cents)} />
+          <Stat label="Faturamento do mês" value={money(s.revenue.month_cents)} hint={`A receber (pendente): ${money(s.revenue.pending_cents)}`} />
+        </>}
+      </div>
+
+      <div className="mt-6 grid gap-5 xl:grid-cols-3">
+        {s.revenue && (
+          <Card className="xl:col-span-2">
+            <div className="mb-3 flex items-baseline justify-between">
+              <h2 className="font-semibold">Receita confirmada por dia</h2>
+              <p className="text-sm text-smoke">Total: <span className="text-bone">{money(s.revenue.period_cents)}</span></p>
+            </div>
+            {s.revenue.period_cents > 0 ? <RevenueChart data={daily} /> : <p className="py-16 text-center text-sm text-smoke">Nenhum pagamento confirmado no período.</p>}
+            {s.revenue.by_method.length > 0 && (
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-smoke">
+                {s.revenue.by_method.map((m) => <span key={m.method}>{PAYMENT_METHOD_LABEL[m.method]}: <span className="text-bone">{money(m.cents)}</span></span>)}
+              </p>
+            )}
+          </Card>
+        )}
+        <Card>
+          <h2 className="mb-3 font-semibold">Serviços mais procurados</h2>
+          {s.top_services.length ? <TopServicesChart data={s.top_services.map((x) => ({ name: x.name, count: x.count }))} /> : <p className="text-sm text-smoke">Sem dados no período.</p>}
+        </Card>
+      </div>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+        <Card>
+          <h2 className="mb-3 font-semibold">Hoje</h2>
+          {appts.length === 0 ? <p className="text-sm text-smoke">Nenhum atendimento hoje.</p> : (
+            <ul className="divide-y divide-white/5">
+              {appts.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/admin/agendamentos/${a.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-gold-light">
+                    <span className="w-12 font-display text-xl text-gold-light">{fmtTime(a.starts_at)}</span>
+                    <span className="min-w-0 flex-1 truncate">{a.customer?.name} · <span className="text-smoke">{a.service?.name}{general ? ` · ${a.barber?.name}` : ""}</span></span>
+                    <StatusBadge s={a.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <Card>
+          <h2 className="mb-3 font-semibold">Desempenho por profissional</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wider text-smoke">
+                <tr><th className="py-2">Profissional</th><th className="text-right">Concluídos</th><th className="text-right">Confirmados</th><th className="text-right">Faltas</th>{s.revenue && <th className="text-right">Receita</th>}</tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {s.by_barber.map((b) => (
+                  <tr key={b.barber_id}>
+                    <td className="py-2">{b.name}</td><td className="text-right">{b.completed}</td><td className="text-right">{b.confirmed}</td>
+                    <td className="text-right">{b.no_show}</td>{s.revenue && <td className="text-right">{money(b.revenue_cents ?? 0)}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}

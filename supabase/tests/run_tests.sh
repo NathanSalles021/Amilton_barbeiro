@@ -17,7 +17,7 @@ expect_err() { if echo "$2" | grep -q "$3"; then ok "$1"; else bad "$1 (esperado
 expect_eq()  { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (esperado '$3', obtido '$2')"; fi; }
 
 $PSQL -c "drop database if exists $DB" -c "create database $DB" >/dev/null
-for f in tests/00_supabase_stub.sql migrations/20261213000100_schema.sql migrations/20261213000200_functions.sql migrations/20261213000300_rls.sql seed.sql; do
+for f in tests/00_supabase_stub.sql migrations/20261213000100_schema.sql migrations/20261213000200_functions.sql migrations/20261213000300_rls.sql migrations/20261213000500_admin_helpers.sql seed.sql; do
   $PSQL -d $DB -f $f >/dev/null || { echo "falha ao aplicar $f"; exit 1; }
 done
 
