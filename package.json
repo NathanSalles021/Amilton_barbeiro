@@ -6,10 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "demo": "node scripts/demo.mjs",
+    "demo:reset": "node scripts/demo.mjs --reset",
+    "demo:prod": "node scripts/demo.mjs --prod"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
+    "@electric-sql/pglite": "^0.6.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",

@@ -6,6 +6,31 @@ Site institucional de alta conversão, agendamento online com **aprovação manu
 
 ---
 
+
+## Demonstração sem Supabase (rodar no próprio computador)
+
+O sistema tem um **modo demonstração** que funciona sem Supabase e sem internet. Ele usa um PostgreSQL embutido (PGlite), com as mesmas migrations, regras de agenda e permissões. Os dados de exemplo são fictícios: há uma agenda dos últimos 30 dias e dos próximos 6, além de pedidos pendentes e do cupom `BEMVINDO10`.
+
+**Windows (mais fácil):** dê dois cliques em `INICIAR-DEMONSTRACAO.bat`. Na primeira vez, ele instala as dependências e compila o sistema, o que leva alguns minutos. Depois, o site abre sozinho em http://localhost:3000.
+
+**Pelo terminal:**
+```bash
+npm install
+npm run demo:prod     # versão rápida, ideal para apresentar
+# ou: npm run demo    # modo desenvolvimento
+npm run demo:reset    # volta os dados da demonstração ao estado inicial
+```
+
+Logins do painel (`/admin`), todos com a senha `demo1234`:
+- `dono@demo.local`: proprietário
+- `lucas@demo.local`, `amilton@demo.local`, `geovani@demo.local`: barbeiros
+
+Os dados ficam na pasta `.demo-data/`, que não vai para o Git. No modo demonstração não há envio de e-mail nem de WhatsApp. A "Minha conta" do cliente entra direto com o e-mail informado.
+
+O modo demonstração liga sozinho quando não há Supabase configurado, ou quando `DEMO_MODE=1`. Com as variáveis do Supabase preenchidas e sem `DEMO_MODE`, o sistema usa o Supabase normalmente.
+
+**Publicação na Hostinger:** use um plano com suporte a apps Node.js / Next.js (Web Apps Hosting ou VPS), apontando para o Supabase em produção (seção 4).
+
 ## 1. O que existe
 
 ### Área pública

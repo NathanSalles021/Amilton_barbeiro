@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { env, hasSupabaseEnv } from "@/lib/env";
+import { isDemoMode } from "@/lib/demo/mode";
 import type { ActionResult } from "@/lib/types";
 
 /** Envia um link de acesso por e-mail (sem senha). */
@@ -11,6 +12,12 @@ export async function sendLoginLink(_: ActionResult | null, fd: FormData): Promi
   if (!z.string().email().safeParse(email).success) return { ok: false, error: "Informe um e-mail válido." };
   if (!hasSupabaseEnv()) return { ok: false, error: "O sistema ainda não foi configurado (Supabase)." };
   const sb = await createClient();
+  if (isDemoMode()) {
+    // Demonstração: sem envio de e-mail, entra direto
+    const { error } = await sb.auth.signInWithOtp({ email });
+    if (error) return { ok: false, error: "Não foi possível entrar agora." };
+    redirect("/minha-conta");
+  }
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: `${env.siteUrl}/auth/callback?next=/minha-conta`, shouldCreateUser: true },

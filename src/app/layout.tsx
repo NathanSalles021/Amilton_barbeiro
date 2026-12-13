@@ -1,10 +1,12 @@
+import { isDemoMode } from "@/lib/demo/mode";
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { env } from "@/lib/env";
 import "./globals.css";
 
-const display = Bebas_Neue({ weight: "400", subsets: ["latin"], variable: "--font-display-family", display: "swap" });
-const body = Inter({ subsets: ["latin"], variable: "--font-body-family", display: "swap" });
+// Fontes embutidas no projeto (SIL OFL): funcionam sem internet
+const display = localFont({ src: "./fonts/bebas-neue-latin-400-normal.woff2", weight: "400", variable: "--font-display-family", display: "swap" });
+const body = localFont({ src: "./fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-body-family", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
@@ -18,7 +20,14 @@ export const viewport: Viewport = { themeColor: "#0a0a0b", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {isDemoMode() && (
+          <div className="fixed bottom-3 left-3 z-[60] rounded-full bg-amber-500/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink shadow-lg print:hidden">
+            Modo demonstração · dados fictícios
+          </div>
+        )}
+        {children}
+      </body>
     </html>
   );
 }
