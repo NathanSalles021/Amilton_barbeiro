@@ -45,7 +45,7 @@ export default async function Home() {
       <SiteHeader name={s.name} logoUrl={mediaUrl(s.logo_path)} />
       <main>
         {/* HERO */}
-        <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden px-5 pb-16 pt-28 md:items-center md:pb-24">
+        <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-24 md:pb-24">
           {heroUrl ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,7 +104,7 @@ export default async function Home() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={aboutUrl} alt={`Ambiente da ${s.name}`} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover" />
             ) : (
-              <div className="grid aspect-[4/5] place-items-center rounded-2xl border border-gold/20 bg-graphite barber-stripes">
+              <div className="hidden aspect-[4/5] place-items-center rounded-2xl border border-gold/20 bg-graphite barber-stripes md:grid">
                 <Scissors className="size-20 text-gold/60" aria-hidden />
               </div>
             )}

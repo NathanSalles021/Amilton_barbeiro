@@ -75,7 +75,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
           <Link href={link({ date: localDateKey() })} className="rounded-lg px-3 py-1.5 text-sm hover:bg-white/5">Hoje</Link>
           <Link href={link({ date: next })} className="rounded-lg p-2 hover:bg-white/5" aria-label="Próximo"><ChevronRight className="size-5" /></Link>
         </div>
-        <p className="font-semibold capitalize">{title}</p>
+        <p className="font-semibold first-letter:uppercase">{title}</p>
         <form className="ml-auto flex flex-wrap gap-2" action="/admin/agenda">
           <input type="hidden" name="view" value={view} /><input type="hidden" name="date" value={date} />
           {canAll && (
@@ -153,7 +153,7 @@ function WeekView({ appts, start, link }: { appts: ApptRow[]; start: string; lin
       {days.map((d) => {
         const list = appts.filter((a) => localDateKey(new Date(a.starts_at)) === d);
         return (
-          <div key={d} className={cn("min-h-32 rounded-xl border bg-graphite/50 p-2", d === today ? "border-gold/50" : "border-white/5")}>
+          <div key={d} className={cn("rounded-xl border bg-graphite/50 p-2 md:min-h-32", d === today ? "border-gold/50" : "border-white/5")}>
             <Link href={link({ view: "day", date: d })} className="mb-2 flex items-baseline justify-between text-sm hover:text-gold-light">
               <span className="font-semibold">{WEEKDAYS_SHORT[weekdayOfKey(d)]} {d.slice(8)}</span>
               <span className="text-xs text-smoke">{list.length || ""}</span>

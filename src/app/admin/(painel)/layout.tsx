@@ -3,6 +3,7 @@ import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar, type NavItem } from "@/components/admin/sidebar";
 import { signOut } from "../login/actions";
+import { Toaster } from "@/components/ui/action-form";
 
 export const metadata: Metadata = { title: { default: "Painel", template: "%s | Painel dos Mano" }, robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="min-h-dvh bg-ink">
       <Sidebar items={items} userName={staff.name} roleLabel={ROLE_LABEL[staff.role]} signOut={signOut} />
       <main className="px-4 py-6 lg:ml-64 lg:px-8 lg:py-8">{children}</main>
+      <Toaster />
     </div>
   );
 }

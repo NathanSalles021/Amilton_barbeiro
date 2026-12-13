@@ -14,7 +14,6 @@ import { fetchSlots, submitRequest } from "./actions";
 type Svc = Service & { image_url: string | null };
 type Pro = { id: string; name: string; photo_url: string | null; specialties: string[]; service_ids: string[] };
 type Slot = { barber_id: string; starts_at: string };
-const ANY = "any";
 const STEPS = ["Serviço", "Profissional", "Horário", "Seus dados", "Pagamento", "Revisão"];
 
 function maskPhone(v: string) {
@@ -107,8 +106,9 @@ export function BookingWizard(props: {
         try { localStorage.setItem("bdm_cliente", JSON.stringify({ name: name.trim(), phone })); } catch { /* ignore */ }
         router.push(`/agendamento/${r.data.token}?novo=1`);
       } else if (!r.ok) {
-        setError(r.error);
         if (/indispon|ocupado/i.test(r.error)) { setSlot(null); go(2); }
+        setError(r.error);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
   }

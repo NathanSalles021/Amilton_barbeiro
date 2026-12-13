@@ -38,7 +38,7 @@ export default async function RequestsPage() {
                   </div>
                   <p className="text-right text-sm">
                     <span className="block font-display text-2xl text-gold-light">{fmtTime(a.starts_at)}</span>
-                    <span className="capitalize text-smoke">{fmtDateLong(a.starts_at)}</span>
+                    <span className="block text-smoke first-letter:uppercase">{fmtDateLong(a.starts_at)}</span>
                   </p>
                 </div>
                 <p className="mt-3 text-sm">{a.service?.name} · <strong>{a.barber?.name}</strong> · {money(a.price_cents)} · {PAYMENT_METHOD_LABEL[a.payment_method]}</p>

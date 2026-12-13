@@ -72,3 +72,22 @@ select c.*,
  group by c.id;
 revoke all on public.customer_overview from anon;
 grant select on public.customer_overview to authenticated;
+
+-- Quem tem só "content.manage" altera textos e imagens, não PIX nem regras de agenda.
+create or replace function public.settings_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  content_cols text[] := array['tagline','headline','subheadline','about_text','history_text','differentials',
+    'logo_path','hero_image_path','about_image_path','seo_description','opening_hours','updated_at'];
+  k text;
+begin
+  if auth.uid() is null or public.has_perm('settings.manage') then return new; end if;
+  for k in select key from jsonb_each(to_jsonb(new)) loop
+    if not (k = any (content_cols)) and (to_jsonb(new)->k) is distinct from (to_jsonb(old)->k) then
+      raise exception 'FORBIDDEN';
+    end if;
+  end loop;
+  return new;
+end $$;
+create trigger shop_settings_guard before update on public.shop_settings
+for each row execute function public.settings_guard();

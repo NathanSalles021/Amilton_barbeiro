@@ -44,6 +44,18 @@ T10="${TOMORROW} 10:00-03"
 DAY3=$(q "select ((now() at time zone 'America/Sao_Paulo')::date + 3)::text")
 req() { as anon "select request_appointment('$S_CORTE', $1, '$2', '$3', '$4', 'cash')->>'token'"; }
 
+echo "0. Vitrine pública"
+N=$(as anon "select count(*) from services")
+expect_eq "anônimo lê serviços ativos" "$N" "9"
+N=$(as anon "select count(*) from barbers")
+expect_eq "anônimo lê profissionais ativos" "$N" "3"
+N=$(as anon "select count(*) from barber_services")
+[ "$N" -gt 0 ] && ok "anônimo lê vínculos" || bad "vínculos: $N"
+R=$(as anon "select name from shop_settings")
+expect_eq "anônimo lê configurações" "$R" "Barbearia dos Mano"
+R=$(as anon "select count(*) from working_hours")
+expect_err "anônimo não lê expediente" "$R" "permission denied"
+
 echo "1. Disponibilidade"
 N=$(as anon "select count(*) from get_available_slots('$S_CORTE', '$TOMORROW', '$B_LUCAS')")
 [ "$N" -gt 0 ] && ok "há horários livres ($N)" || bad "nenhum horário"
@@ -201,6 +213,32 @@ expect_err "não confirma pagamento de pedido não aprovado" "$R" "INVALID_STATE
 echo "14. Auditoria"
 N=$(q "select count(*) from audit_log where entity='appointments' and actor_id='$ADMIN'")
 [ "$N" -gt 0 ] && ok "ações administrativas registradas ($N)" || bad "sem auditoria"
+
+echo "15. Proteções administrativas"
+R=$(as $LUCAS "update barbers set active=false where id='$B_LUCAS' returning id")
+expect_err "barbeiro não se desativa" "$R" "FORBIDDEN"
+R=$(as $LUCAS "update barbers set bio='Especialista em degradê' where id='$B_LUCAS' returning bio")
+expect_eq "barbeiro edita a própria bio" "$R" "Especialista em degradê"
+R=$(as $LUCAS "update barbers set bio='x' where id='$B_AMIL' returning id")
+expect_eq "barbeiro não edita outro perfil" "$R" ""
+R=$(as $ADMIN "select set_working_hours('$B_LUCAS', '[]'::jsonb)")
+expect_err "admin sem schedule.manage não altera horários" "$R" "FORBIDDEN"
+q "insert into admin_permissions values ('$ADMIN','content.manage')" >/dev/null
+R=$(as $ADMIN "update shop_settings set headline='Novo título' returning headline")
+expect_eq "conteúdo editável com content.manage" "$R" "Novo título"
+R=$(as $ADMIN "update shop_settings set pix_key='golpe' returning pix_key")
+expect_err "content.manage não altera a chave PIX" "$R" "FORBIDDEN"
+R=$(as $OWNER "select set_working_hours('$B_AMIL', '[{\"weekday\":1,\"start\":\"09:00\",\"end\":\"12:00\"},{\"weekday\":1,\"start\":\"13:00\",\"end\":\"18:00\"}]'::jsonb)")
+N=$(q "select count(*) from working_hours where barber_id='$B_AMIL'")
+expect_eq "proprietário redefine expediente" "$N" "2"
+R=$(as $OWNER "select set_working_hours('$B_AMIL', '[{\"weekday\":1,\"start\":\"09:00\",\"end\":\"12:00\"},{\"weekday\":1,\"start\":\"11:00\",\"end\":\"13:00\"}]'::jsonb)")
+N=$(q "select count(*) from working_hours where barber_id='$B_AMIL'")
+expect_eq "faixas sobrepostas rejeitadas sem perder as atuais" "$N" "2"
+N=$(as $LUCAS "select count(*) from customer_overview")
+M=$(q "select count(distinct customer_id) from appointments where barber_id='$B_LUCAS'")
+expect_eq "barbeiro só vê os próprios clientes" "$N" "$M"
+R=$(as $ADMIN "select set_admin_permissions('$ADMIN', array['finance.view'])")
+expect_err "admin não altera as próprias permissões" "$R" "FORBIDDEN"
 
 echo
 echo "Resultado: $pass ok, $fail falhas"

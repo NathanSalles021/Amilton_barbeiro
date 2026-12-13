@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { ActionResult } from "@/lib/types";
 import { Button, type ButtonProps } from "./button";
@@ -17,7 +17,14 @@ export function ActionForm({
   action: Action; children: React.ReactNode; confirm?: string; className?: string;
   resetOnSuccess?: boolean; onSuccess?: () => void;
 }) {
-  const [state, formAction] = useActionState(action, null);
+  // Toast global: continua visível mesmo se o formulário sumir após a revalidação
+  const [state, formAction] = useActionState(async (prev: ActionResult | null, fd: FormData) => {
+    const r = await action(prev, fd);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("bdm:toast", { detail: r.ok ? { ok: true, text: r.message ?? "Salvo com sucesso." } : { ok: false, text: r.error } }));
+    }
+    return r;
+  }, null);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.ok) {
@@ -46,4 +53,27 @@ export function ActionForm({
 export function SubmitButton({ children, pendingText = "Salvando…", ...p }: ButtonProps & { pendingText?: string }) {
   const { pending } = useFormStatus();
   return <Button type="submit" disabled={pending || p.disabled} aria-busy={pending} {...p}>{pending ? pendingText : children}</Button>;
+}
+
+/** Exibe as mensagens de ActionForm no canto da tela. */
+export function Toaster() {
+  const [items, setItems] = useState<{ id: number; ok: boolean; text: string }[]>([]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ ok: boolean; text: string }>).detail;
+      const id = Date.now() + Math.random();
+      setItems((v) => [...v, { id, ...d }]);
+      setTimeout(() => setItems((v) => v.filter((x) => x.id !== id)), 4500);
+    };
+    window.addEventListener("bdm:toast", on);
+    return () => window.removeEventListener("bdm:toast", on);
+  }, []);
+  return (
+    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(92vw,380px)] flex-col gap-2" aria-live="polite">
+      {items.map((t) => (
+        <div key={t.id} role="status" className={cn("pointer-events-auto rounded-xl px-4 py-3 text-sm shadow-2xl ring-1 backdrop-blur",
+          t.ok ? "bg-emerald-950/90 text-emerald-200 ring-emerald-500/30" : "bg-red-950/90 text-red-200 ring-red-500/30")}>{t.text}</div>
+      ))}
+    </div>
+  );
 }

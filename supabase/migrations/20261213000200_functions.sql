@@ -909,10 +909,11 @@ grant execute on function public.accept_suggestion(uuid) to anon, authenticated;
 grant execute on function public.cancel_booking_by_token(uuid) to anon, authenticated;
 
 -- Equipe autenticada (cada função verifica permissões internamente)
-grant execute on function public.current_app_role() to authenticated;
-grant execute on function public.is_staff() to authenticated;
-grant execute on function public.has_perm(text) to authenticated;
-grant execute on function public.my_barber_id() to authenticated;
+-- Usadas dentro das políticas RLS: precisam ser executáveis também por anon (retornam falso/nulo)
+grant execute on function public.current_app_role() to anon, authenticated;
+grant execute on function public.is_staff() to anon, authenticated;
+grant execute on function public.has_perm(text) to anon, authenticated;
+grant execute on function public.my_barber_id() to anon, authenticated;
 grant execute on function public.can_act_on_appointment(uuid) to authenticated;
 grant execute on function public.check_availability(uuid, uuid, timestamptz, uuid, boolean) to authenticated;
 grant execute on function public.release_expired_holds() to authenticated;
