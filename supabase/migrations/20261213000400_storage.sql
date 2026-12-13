@@ -7,8 +7,10 @@ values
   ('receipts', 'receipts', false, 5242880, array['image/jpeg','image/png','image/webp','application/pdf'])
 on conflict (id) do nothing;
 
-create policy "media public read" on storage.objects for select
-  using (bucket_id = 'media');
+-- Bucket público: as imagens são servidas pela URL pública, sem política de leitura
+-- (evita que qualquer pessoa liste todos os arquivos do bucket).
+create policy "media staff read" on storage.objects for select to authenticated
+  using (bucket_id = 'media' and public.is_staff());
 create policy "media staff write" on storage.objects for insert to authenticated
   with check (bucket_id = 'media' and public.is_staff());
 create policy "media staff update" on storage.objects for update to authenticated

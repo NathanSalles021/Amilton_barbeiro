@@ -53,7 +53,8 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
               <div><dt className="text-smoke">Serviço</dt><dd className="font-medium">{a.service?.name} ({a.service?.duration_minutes} min)</dd></div>
               <div><dt className="text-smoke">Profissional</dt><dd className="font-medium">{a.barber?.name}</dd></div>
               <div><dt className="text-smoke">Horário</dt><dd className="font-medium">{fmtDateTime(a.starts_at)} – {fmtTime(a.ends_at)}</dd></div>
-              <div><dt className="text-smoke">Valor</dt><dd className="font-medium">{money(a.price_cents)}</dd></div>
+              <div><dt className="text-smoke">Valor</dt><dd className="font-medium">{money(a.price_cents)}
+                {a.discount_cents > 0 && <span className="block text-xs font-normal text-smoke">{money(a.original_price_cents)} − {money(a.discount_cents)}{a.coupon ? ` (cupom ${a.coupon.code})` : " de desconto"}</span>}</dd></div>
               <div><dt className="text-smoke">Origem</dt><dd>{a.source === "public" ? "Site (solicitação do cliente)" : "Criado pela equipe"}</dd></div>
               <div><dt className="text-smoke">Solicitado em</dt><dd>{fmtDateTime(a.created_at)}</dd></div>
               {a.approved_at && <div><dt className="text-smoke">Aprovado</dt><dd>{fmtDateTime(a.approved_at)}{approver.data ? ` por ${approver.data.full_name}` : ""}</dd></div>}

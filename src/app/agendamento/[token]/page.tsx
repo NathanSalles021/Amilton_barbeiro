@@ -19,6 +19,7 @@ export const dynamic = "force-dynamic";
 
 interface Booking {
   status: AppointmentStatus; starts_at: string; service_name: string; price_cents: number; barber_name: string;
+  original_price_cents: number | null; discount_cents: number | null; coupon_code: string | null;
   customer_name: string; payment_method: PaymentMethod; payment_status: PaymentStatus | null; has_receipt: boolean;
   rejection_reason: string | null; cancellation_reason: string | null; suggested_starts_at: string | null;
   suggested_barber_name: string | null; suggestion_message: string | null; can_cancel: boolean;
@@ -68,7 +69,8 @@ export default async function BookingStatusPage({ params, searchParams }: { para
             ["Profissional", b.barber_name],
             ["Data", fmtDateLong(b.starts_at)],
             ["Horário", fmtTime(b.starts_at)],
-            ["Valor", money(b.price_cents)],
+            ...(b.discount_cents ? [["Valor do serviço", money(b.original_price_cents)], [`Cupom ${b.coupon_code ?? ""}`.trim(), `− ${money(b.discount_cents)}`]] : []),
+            [b.discount_cents ? "Total" : "Valor", money(b.price_cents)],
             ["Pagamento", PAYMENT_METHOD_LABEL[b.payment_method]],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 px-4 py-3"><dt className="text-smoke">{k}</dt><dd className="text-right font-medium">{v}</dd></div>

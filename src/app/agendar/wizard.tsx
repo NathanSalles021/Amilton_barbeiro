@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, Clock, Loader2, Shuffle, User } from "lucide-react";
+import { Check, ChevronLeft, Clock, Loader2, Shuffle, Tag, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { cn } from "@/components/ui/cn";
@@ -9,7 +9,7 @@ import {
   PAYMENT_METHOD_LABEL, WEEKDAYS_SHORT, addDaysKey, fmtDateLong, fmtTime, localDateKey, money, weekdayOfKey,
 } from "@/lib/format";
 import type { PaymentMethod, Service } from "@/lib/types";
-import { fetchSlots, submitRequest } from "./actions";
+import { fetchSlots, previewCoupon, submitRequest, type CouponPreview } from "./actions";
 
 type Svc = Service & { image_url: string | null };
 type Pro = { id: string; name: string; photo_url: string | null; specialties: string[]; service_ids: string[] };
@@ -47,6 +47,10 @@ export function BookingWizard(props: {
   const [notes, setNotes] = useState("");
   const [method, setMethod] = useState<PaymentMethod | null>(methods.length === 1 ? methods[0] : null);
   const [error, setError] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checkingCoupon, startCoupon] = useTransition();
   const [loadingSlots, startSlots] = useTransition();
   const [submitting, startSubmit] = useTransition();
 
@@ -92,6 +96,19 @@ export function BookingWizard(props: {
   const phoneDigits = phone.replace(/\D/g, "");
   const dataValid = name.trim().split(/\s+/).length >= 2 && name.trim().length >= 3 && /^\d{10,11}$/.test(phoneDigits);
 
+  // O desconto depende do serviço: trocar o serviço remove o cupom aplicado
+  useEffect(() => { setCoupon(null); setCouponError(null); }, [serviceId]);
+
+  function applyCoupon() {
+    if (!serviceId || !couponInput.trim()) return;
+    setCouponError(null);
+    startCoupon(async () => {
+      const r = await previewCoupon(couponInput.trim().toUpperCase(), serviceId);
+      if (r.ok && r.data) setCoupon(r.data);
+      else if (!r.ok) { setCoupon(null); setCouponError(r.error); }
+    });
+  }
+
   function go(n: number) { setError(null); setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
   function submit() {
@@ -101,12 +118,14 @@ export function BookingWizard(props: {
       const r = await submitRequest({
         serviceId: service.id, barberId: barberId, startsAt: slot.starts_at, name: name.trim(), phone: phoneDigits,
         paymentMethod: method, notes: notes.trim() || undefined, previousToken: props.previous?.token,
+        coupon: coupon?.code,
       });
       if (r.ok && r.data) {
         try { localStorage.setItem("bdm_cliente", JSON.stringify({ name: name.trim(), phone })); } catch { /* ignore */ }
         router.push(`/agendamento/${r.data.token}?novo=1`);
       } else if (!r.ok) {
         if (/indispon|ocupado/i.test(r.error)) { setSlot(null); go(2); }
+        else if (/cupom/i.test(r.error)) { setCoupon(null); setCouponError(r.error); go(4); }
         setError(r.error);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -287,6 +306,28 @@ export function BookingWizard(props: {
               Depois de enviar a solicitação você verá a chave PIX{props.pix.receiver ? ` (recebedor: ${props.pix.receiver})` : ""} e poderá enviar o comprovante. O pagamento é conferido manualmente pela barbearia.
             </p>
           )}
+          <div className="rounded-xl border border-white/5 bg-graphite/70 p-4">
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Tag className="size-4 text-gold" /> Cupom de desconto</p>
+            {coupon ? (
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span>
+                  <span className="font-semibold text-gold-light">{coupon.code}</span>
+                  {coupon.description && <span className="block text-xs text-smoke">{coupon.description}</span>}
+                  <span className="block text-xs text-smoke">Desconto de {money(coupon.discount_cents)}: você paga {money(coupon.final_cents)}</span>
+                </span>
+                <button onClick={() => { setCoupon(null); setCouponInput(""); }} aria-label="Remover cupom" className="p-1 text-smoke hover:text-bone"><X className="size-4" /></button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Input value={couponInput} onChange={(e) => setCouponInput(e.target.value.toUpperCase())} placeholder="Opcional"
+                  aria-label="Código do cupom" maxLength={30} autoCapitalize="characters" />
+                <Button variant="outline" onClick={applyCoupon} disabled={checkingCoupon || couponInput.trim().length < 3}>
+                  {checkingCoupon ? <Loader2 className="size-4 animate-spin" /> : "Aplicar"}
+                </Button>
+              </div>
+            )}
+            {couponError && <p className="mt-2 text-xs text-red-300" role="alert">{couponError}</p>}
+          </div>
           <Button size="lg" className="w-full" disabled={!method} onClick={() => go(5)}>Revisar</Button>
         </section>
       )}
@@ -304,7 +345,9 @@ export function BookingWizard(props: {
               ["Nome", name],
               ["Celular", phone],
               ["Pagamento", PAYMENT_METHOD_LABEL[method]],
-              ["Valor", money(service.price_cents)],
+              ...(coupon
+                ? [["Valor", money(coupon.original_cents)], [`Cupom ${coupon.code}`, `− ${money(coupon.discount_cents)}`], ["Total", money(coupon.final_cents)]]
+                : [["Valor", money(service.price_cents)]]),
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 px-4 py-3 text-sm">
                 <dt className="text-smoke">{k}</dt><dd className="text-right font-medium">{v}</dd>

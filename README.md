@@ -71,14 +71,17 @@ Expediente de cada profissional · endereço, mapa e WhatsApp · horário de fun
 ## 4. Publicação (passo a passo)
 
 ### 4.1 Supabase
+O projeto **Barbeiro** (`prurzhavleemvgwhppcl`) já está com as migrações 0100–0600 e os dados iniciais aplicados.
+Para um projeto novo:
 1. Crie um projeto em <https://supabase.com> (região São Paulo).
 2. Aplique as migrações **na ordem** (`supabase/migrations/*.sql`):
    - com a CLI: `npx supabase link --project-ref SEU_REF` e `npx supabase db push`; ou
    - no **SQL Editor**, executando cada arquivo em ordem.
-3. Execute `supabase/seed.sql` uma única vez.
-4. **Authentication › URL Configuration:** *Site URL* = seu domínio; *Redirect URLs* = `https://seudominio/auth/callback`.
-5. **Authentication › Providers › Email:** mantenha e-mail/senha ativo e **desative "Allow new users to sign up"** (usuários são criados só pelo painel).
+3. Execute `supabase/seed.sql` (idempotente: só insere quando as tabelas estão vazias).
+4. **Authentication › URL Configuration:** *Site URL* = seu domínio; *Redirect URLs* = `https://seudominio/auth/callback` e `http://localhost:3000/auth/callback`.
+5. **Authentication › Providers › Email:** mantenha e-mail ativo. A área do cliente (`/minha-conta`) usa link de acesso por e-mail, então **"Allow new users to sign up" precisa ficar ligado**. Isso não dá acesso ao painel: só entra em `/admin` quem tem registro ativo em `profiles`.
 6. Opcional: ative a extensão `pg_cron` e execute `supabase/cron.sql` (manutenção a cada 10 min).
+7. Tipos TypeScript do banco: `src/lib/database.types.ts` (regenerar com `npx supabase gen types typescript --project-id SEU_REF`).
 
 ### 4.2 Primeiro acesso (proprietário)
 1. Em **Authentication › Users › Add user**, crie o usuário do proprietário (e-mail + senha, "Auto confirm").
@@ -91,7 +94,7 @@ Expediente de cada profissional · endereço, mapa e WhatsApp · horário de fun
 
 ### 4.3 Vercel
 1. Importe o repositório na Vercel (framework Next.js detectado automaticamente).
-2. Cadastre as variáveis de `.env.example` em *Settings › Environment Variables*. `SUPABASE_SERVICE_ROLE_KEY` **nunca** deve ter prefixo `NEXT_PUBLIC_`.
+2. Cadastre as variáveis de `.env.example` em *Settings › Environment Variables*. `SUPABASE_SECRET_KEY` (ou `SUPABASE_SERVICE_ROLE_KEY`) **nunca** deve ter prefixo `NEXT_PUBLIC_`.
 3. Faça o deploy e configure o domínio em *Settings › Domains*; depois atualize `NEXT_PUBLIC_SITE_URL` e a URL no Supabase (4.1, passo 4).
 4. A rotina `/api/cron` roda 1×/dia no plano gratuito da Vercel (`vercel.json`). Para lembretes mais precisos, use o `pg_cron` (4.1, passo 6) ou um plano com cron mais frequente.
 

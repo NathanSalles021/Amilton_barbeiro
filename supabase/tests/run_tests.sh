@@ -17,7 +17,7 @@ expect_err() { if echo "$2" | grep -q "$3"; then ok "$1"; else bad "$1 (esperado
 expect_eq()  { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (esperado '$3', obtido '$2')"; fi; }
 
 $PSQL -c "drop database if exists $DB" -c "create database $DB" >/dev/null
-for f in tests/00_supabase_stub.sql migrations/20261213000100_schema.sql migrations/20261213000200_functions.sql migrations/20261213000300_rls.sql migrations/20261213000500_admin_helpers.sql seed.sql; do
+for f in tests/00_supabase_stub.sql migrations/20261213000100_schema.sql migrations/20261213000200_functions.sql migrations/20261213000300_rls.sql migrations/20261213000500_admin_helpers.sql migrations/20261213000600_coupons_customer_access.sql migrations/20261213000700_function_search_path.sql seed.sql; do
   $PSQL -d $DB -f $f >/dev/null || { echo "falha ao aplicar $f"; exit 1; }
 done
 
@@ -239,6 +239,81 @@ M=$(q "select count(distinct customer_id) from appointments where barber_id='$B_
 expect_eq "barbeiro só vê os próprios clientes" "$N" "$M"
 R=$(as $ADMIN "select set_admin_permissions('$ADMIN', array['finance.view'])")
 expect_err "admin não altera as próprias permissões" "$R" "FORBIDDEN"
+
+echo "16. Cupons de desconto"
+B_GEO=$(q "select id from barbers where name='Geovani'")
+DAY4=$(q "select ((now() at time zone 'America/Sao_Paulo')::date + 4)::text")
+R=$(as $ADMIN "insert into coupons(code, discount_type, discount_value) values ('HACK', 'percent', 50) returning id")
+expect_err "admin sem coupons.manage não cria cupom" "$R" "row-level security"
+R=$(as $OWNER "insert into coupons(code, discount_type, discount_value, max_redemptions) values ('DEZ10', 'percent', 10, 1) returning code")
+expect_eq "proprietário cria cupom" "$R" "DEZ10"
+q "insert into coupons(code, discount_type, discount_value, valid_until) values ('VENCIDO', 'fixed', 500, now() - interval '1 day');
+   insert into coupons(code, discount_type, discount_value, service_ids) values ('SOBARBA', 'fixed', 500, array[(select id from services where name='Pezinho')]);
+   insert into coupons(code, discount_type, discount_value) values ('MENOS5', 'fixed', 500), ('CONC', 'fixed', 1000);
+   update coupons set max_redemptions = 1 where code = 'CONC';" >/dev/null
+R=$(as anon "select count(*) from coupons")
+expect_err "anônimo não lista cupons" "$R" "permission denied"
+R=$(as anon "select compute_coupon('DEZ10', '$S_CORTE')")
+expect_err "anônimo não chama compute_coupon" "$R" "permission denied"
+R=$(as anon "select preview_coupon('dez10', '$S_CORTE')->>'final_cents'")
+expect_eq "prévia: 10% sobre R\$ 45 = R\$ 40,50" "$R" "4050"
+R=$(as anon "select preview_coupon('dez10', '$S_CORTE') ? 'coupon_id'")
+expect_eq "prévia não expõe o id do cupom" "$R" "f"
+R=$(as anon "select preview_coupon('NAOEXISTE', '$S_CORTE')"); expect_err "código inválido" "$R" "COUPON_INVALID"
+R=$(as anon "select preview_coupon('VENCIDO', '$S_CORTE')"); expect_err "cupom vencido" "$R" "COUPON_EXPIRED"
+R=$(as anon "select preview_coupon('SOBARBA', '$S_CORTE')"); expect_err "cupom de outro serviço" "$R" "COUPON_NOT_APPLICABLE"
+TOKC=$(as anon "select request_appointment('$S_CORTE','$B_LUCAS','${DAY4} 08:00-03','Cliente Cupom','11999990050','cash',null,null,'dez10')->>'token'")
+R=$(q "select price_cents||'/'||original_price_cents||'/'||discount_cents||'/'||status from appointments where public_token='$TOKC'")
+expect_eq "pedido com cupom grava preço final e desconto" "$R" "4050/4500/450/pending"
+R=$(q "select p.amount_cents from payments p join appointments a on a.id=p.appointment_id where a.public_token='$TOKC'")
+expect_eq "pagamento usa o valor com desconto" "$R" "4050"
+R=$(as anon "select get_booking_by_token('$TOKC')->>'coupon_code'")
+expect_eq "cliente vê o cupom aplicado" "$R" "DEZ10"
+R=$(as anon "select request_appointment('$S_CORTE','$B_LUCAS','${DAY4} 09:00-03','Outro','11999990051','cash',null,null,'DEZ10')")
+expect_err "limite de usos respeitado" "$R" "COUPON_LIMIT"
+ID_C=$(q "select id from appointments where public_token='$TOKC'")
+as $OWNER "select reject_appointment('$ID_C', 'teste')" >/dev/null
+R=$(as anon "select request_appointment('$S_CORTE','$B_LUCAS','${DAY4} 09:00-03','Outro','11999990051','cash',null,null,'DEZ10')->>'status'")
+expect_eq "uso liberado após recusa" "$R" "pending"
+R=$(as anon "select request_appointment('$S_CORTE','$B_LUCAS','${DAY4} 10:00-03','Terceiro','11999990052','cash',null,null,'NAOEXISTE')")
+N=$(q "select count(*) from appointments where starts_at='${DAY4} 10:00-03'")
+expect_eq "cupom inválido não grava agendamento" "$N" "0"
+( $PSQL -d $DB -c "begin; set role anon; select request_appointment('$S_CORTE','$B_LUCAS','${DAY4} 14:00-03','Conc A','11999990060','cash',null,null,'CONC'); select pg_sleep(2); commit;" >/tmp/k1.out 2>&1 ) &
+sleep 0.5
+( $PSQL -d $DB -c "begin; set role anon; select request_appointment('$S_CORTE','$B_GEO','${DAY4} 14:00-03','Conc B','11999990061','cash',null,null,'CONC'); commit;" >/tmp/k2.out 2>&1 ) &
+wait
+N=$(q "select count(*) from appointments a join coupons c on c.id=a.coupon_id where c.code='CONC'")
+expect_eq "cupom de uso único sob concorrência: só um uso" "$N" "1"
+expect_err "o outro pedido recebeu COUPON_LIMIT" "$(cat /tmp/k1.out /tmp/k2.out)" "COUPON_LIMIT"
+R=$(as anon "select request_appointment('$S_CORTE','$B_GEO','${DAY4} 16:00-03','Fixo','11999990062','cash',null,null,'MENOS5')->>'token'")
+R=$(q "select price_cents from appointments where public_token='$R'")
+expect_eq "desconto fixo de R\$ 5" "$R" "4000"
+
+echo "17. Cliente logado vê somente os próprios dados"
+CLI1=00000000-0000-0000-0000-0000000000c1
+CLI2=00000000-0000-0000-0000-0000000000c2
+q "insert into auth.users values ('$CLI1','c1@x'),('$CLI2','c2@x')" >/dev/null
+TOKU=$(as $CLI1 "select request_appointment('$S_CORTE','$B_GEO','${DAY4} 08:00-03','Cliente Logado','11999990070','cash')->>'token'")
+R=$(q "select customer_user_id from appointments where public_token='$TOKU'")
+expect_eq "pedido logado vincula o usuário" "$R" "$CLI1"
+R=$(as $CLI1 "select jsonb_array_length(my_appointments())")
+expect_eq "cliente vê o próprio agendamento" "$R" "1"
+R=$(as $CLI1 "select my_appointments()->0 ? 'internal_notes'")
+expect_eq "sem observações internas" "$R" "f"
+R=$(as $CLI2 "select jsonb_array_length(my_appointments())")
+expect_eq "outro cliente não vê" "$R" "0"
+R=$(as $CLI1 "select count(*) from appointments")
+expect_eq "cliente não lê a tabela de agendamentos" "$R" "0"
+R=$(as $CLI1 "select count(*) from customers")
+expect_eq "cliente não lê a tabela de clientes" "$R" "0"
+R=$(as $CLI1 "select count(*) from payments")
+expect_eq "cliente não lê a tabela de pagamentos" "$R" "0"
+R=$(as $CLI1 "select count(*) from coupons")
+expect_eq "cliente não lê cupons" "$R" "0"
+R=$(as $CLI1 "select approve_appointment((select id from appointments where public_token='$TOKU'))")
+expect_err "cliente não aprova" "$R" "FORBIDDEN"
+R=$(as anon "select my_appointments()")
+expect_err "anônimo não chama my_appointments" "$R" "permission denied"
 
 echo
 echo "Resultado: $pass ok, $fail falhas"

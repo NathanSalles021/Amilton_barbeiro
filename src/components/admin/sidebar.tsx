@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BarChart3, Bell, CalendarDays, ClipboardCheck, Cog, History, Image as ImageIcon, LogOut, Menu, Scissors,
-  ShieldCheck, Ban, UserRound, Users, Wallet, X,
+  ShieldCheck, Ban, Tag, UserRound, Users, Wallet, X,
 } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 
@@ -12,7 +12,7 @@ export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; b
 const ICONS = {
   dashboard: BarChart3, requests: ClipboardCheck, calendar: CalendarDays, barbers: UserRound, customers: Users,
   services: Scissors, blocks: Ban, finance: Wallet, content: ImageIcon, notifications: Bell, team: ShieldCheck,
-  settings: Cog, audit: History,
+  settings: Cog, audit: History, coupons: Tag,
 };
 
 export function Sidebar({ items, userName, roleLabel, signOut }: { items: NavItem[]; userName: string; roleLabel: string; signOut: () => Promise<void> }) {

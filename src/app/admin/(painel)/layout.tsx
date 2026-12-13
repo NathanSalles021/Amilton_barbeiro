@@ -25,6 +25,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ...(staff.can("services.manage") ? [{ href: "/admin/servicos", label: "Serviços", icon: "services" as const }] : []),
     ...(staff.can("schedule.manage") ? [{ href: "/admin/bloqueios", label: "Folgas e feriados", icon: "blocks" as const }] : []),
     ...(staff.can("finance.view") ? [{ href: "/admin/financeiro", label: "Financeiro", icon: "finance" as const }] : []),
+    ...(staff.can("coupons.manage") ? [{ href: "/admin/cupons", label: "Cupons", icon: "coupons" as const }] : []),
     ...(staff.can("content.manage") ? [{ href: "/admin/conteudo", label: "Galeria e avaliações", icon: "content" as const }] : []),
     { href: "/admin/notificacoes", label: "Notificações", icon: "notifications", badge: queued ?? 0 },
     ...(staff.role === "owner" ? [{ href: "/admin/equipe", label: "Equipe e permissões", icon: "team" as const }] : []),

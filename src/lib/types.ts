@@ -8,7 +8,7 @@ export type BlockKind = "day_off" | "vacation" | "holiday" | "manual";
 export const PERMISSIONS = [
   "appointments.manage", "customers.manage", "barbers.manage", "services.manage",
   "schedule.manage", "finance.view", "finance.manage", "reports.view",
-  "settings.manage", "content.manage",
+  "settings.manage", "content.manage", "coupons.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -95,6 +95,10 @@ export interface Appointment {
   holds_slot: boolean;
   hold_expires_at: string | null;
   price_cents: number;
+  original_price_cents: number | null;
+  discount_cents: number;
+  coupon_id: string | null;
+  customer_user_id: string | null;
   payment_method: PaymentMethod;
   customer_notes: string | null;
   internal_notes: string | null;

@@ -21,6 +21,10 @@ const MESSAGES: Record<string, string> = {
   NOT_FOUND: "Registro não encontrado.",
   FORBIDDEN: "Você não tem permissão para essa ação.",
   INVALID_AMOUNT: "Valor inválido.",
+  COUPON_INVALID: "Cupom não encontrado ou inativo.",
+  COUPON_EXPIRED: "Esse cupom está fora do período de validade.",
+  COUPON_NOT_APPLICABLE: "Esse cupom não vale para o serviço escolhido.",
+  COUPON_LIMIT: "Esse cupom atingiu o limite de usos.",
   SUPABASE_NOT_CONFIGURED: "O sistema ainda não foi configurado (Supabase).",
 };
 

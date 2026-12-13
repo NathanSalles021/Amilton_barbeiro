@@ -112,4 +112,5 @@ export const PERMISSION_LABEL: Record<string, string> = {
   "reports.view": "Ver dashboard e relatórios gerais",
   "settings.manage": "Alterar configurações da barbearia",
   "content.manage": "Gerenciar galeria, avaliações e textos do site",
+  "coupons.manage": "Gerenciar cupons de desconto",
 };

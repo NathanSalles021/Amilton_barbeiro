@@ -7,10 +7,11 @@ export type ApptRow = Appointment & {
   barber: Pick<Barber, "id" | "name"> | null;
   service: Pick<Service, "id" | "name" | "duration_minutes"> | null;
   payment: Pick<Payment, "id" | "status" | "method" | "amount_cents" | "paid_at"> | null;
+  coupon: { code: string } | null;
 };
 
 export const APPT_SELECT =
-  "*, customer:customers(id,name,phone), barber:barbers!appointments_barber_id_fkey(id,name), service:services(id,name,duration_minutes), payment:payments(id,status,method,amount_cents,paid_at)";
+  "*, customer:customers(id,name,phone), barber:barbers!appointments_barber_id_fkey(id,name), service:services(id,name,duration_minutes), payment:payments(id,status,method,amount_cents,paid_at), coupon:coupons(code)";
 
 export async function listBarbers(onlyActive = false) {
   const sb = await createClient();
@@ -32,5 +33,5 @@ export function one<T>(v: T | T[] | null | undefined): T | null {
   return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
 }
 export function normalizeAppt(r: Record<string, unknown>): ApptRow {
-  return { ...(r as unknown as ApptRow), payment: one(r.payment as ApptRow["payment"]) };
+  return { ...(r as unknown as ApptRow), payment: one(r.payment as ApptRow["payment"]), coupon: one(r.coupon as ApptRow["coupon"]) };
 }

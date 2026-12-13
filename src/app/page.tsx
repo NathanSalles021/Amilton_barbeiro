@@ -267,6 +267,7 @@ export default async function Home() {
       <footer className="border-t border-white/5 px-5 pb-28 pt-10 text-sm text-smoke md:pb-10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <p>© {new Date().getFullYear()} {s.name}</p>
+          <a href="/minha-conta" className="hover:text-bone">Minha conta</a>
           <a href="/admin" className="hover:text-bone">Área da equipe</a>
         </div>
       </footer>

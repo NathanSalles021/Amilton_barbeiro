@@ -9,5 +9,6 @@ export async function GET(req: NextRequest) {
     const sb = await createClient();
     await sb.auth.exchangeCodeForSession(code);
   }
-  return NextResponse.redirect(new URL(next.startsWith("/admin") ? next : "/admin", req.url));
+  const safe = next.startsWith("/admin") || next.startsWith("/minha-conta") ? next : "/admin";
+  return NextResponse.redirect(new URL(safe, req.url));
 }

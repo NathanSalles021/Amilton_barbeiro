@@ -42,6 +42,12 @@ end $$;
 
 revoke execute on function public.set_working_hours(uuid, jsonb), public.set_barber_services(uuid, uuid[]),
   public.set_service_barbers(uuid, uuid[]), public.set_admin_permissions(uuid, text[]) from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke execute on function public.set_working_hours(uuid, jsonb), public.set_barber_services(uuid, uuid[]),
+      public.set_service_barbers(uuid, uuid[]), public.set_admin_permissions(uuid, text[]) from anon';
+  end if;
+end $$;
 grant execute on function public.set_working_hours(uuid, jsonb), public.set_barber_services(uuid, uuid[]),
   public.set_service_barbers(uuid, uuid[]), public.set_admin_permissions(uuid, text[]) to authenticated, service_role;
 
@@ -91,3 +97,11 @@ begin
 end $$;
 create trigger shop_settings_guard before update on public.shop_settings
 for each row execute function public.settings_guard();
+
+-- Funções de gatilho não precisam ser executáveis pelos papéis da API
+revoke execute on function public.barbers_guard_admin_fields(), public.settings_guard() from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke execute on function public.barbers_guard_admin_fields(), public.settings_guard() from anon, authenticated';
+  end if;
+end $$;
