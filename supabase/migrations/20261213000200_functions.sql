@@ -915,6 +915,7 @@ grant execute on function public.has_perm(text) to authenticated;
 grant execute on function public.my_barber_id() to authenticated;
 grant execute on function public.can_act_on_appointment(uuid) to authenticated;
 grant execute on function public.check_availability(uuid, uuid, timestamptz, uuid, boolean) to authenticated;
+grant execute on function public.release_expired_holds() to authenticated;
 grant execute on function public.approve_appointment(uuid, uuid) to authenticated;
 grant execute on function public.reject_appointment(uuid, text) to authenticated;
 grant execute on function public.suggest_time(uuid, timestamptz, uuid, text) to authenticated;

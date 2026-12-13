@@ -119,6 +119,6 @@ export interface Payment {
   created_at: string;
 }
 
-export type ActionResult<T = undefined> =
+export type ActionResult<T = unknown> =
   | { ok: true; data?: T; message?: string }
   | { ok: false; error: string };

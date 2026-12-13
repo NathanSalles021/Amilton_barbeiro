@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createPublicClient } from "@/lib/supabase/public";
 import { friendlyError } from "@/lib/errors";
 import type { ActionResult } from "@/lib/types";
+import { dispatchQueued } from "@/lib/notifications/dispatch";
 
 const uuid = z.string().uuid();
 
@@ -40,5 +41,6 @@ export async function submitRequest(input: z.input<typeof RequestSchema>): Promi
     p_payment_method: v.paymentMethod, p_notes: v.notes || null, p_previous_token: v.previousToken ?? null,
   });
   if (error) return { ok: false, error: friendlyError(error) };
+  try { await dispatchQueued(undefined, 10); } catch (e) { console.error("[notificações]", e); }
   return { ok: true, data: { token: (data as { token: string }).token } };
 }

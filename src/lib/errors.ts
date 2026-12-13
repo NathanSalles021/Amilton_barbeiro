@@ -36,6 +36,7 @@ export function friendlyError(err: unknown): string {
     if (msg === "SLOT_UNAVAILABLE" && e?.details && MESSAGES[e.details]) return MESSAGES[e.details];
     return MESSAGES[msg];
   }
+  if (/^(Campo inválido|Imagem muito grande|Formato de imagem|Informe|Selecione)/.test(msg)) return msg;
   console.error("[erro]", err);
   return "Algo deu errado. Tente novamente em instantes.";
 }
