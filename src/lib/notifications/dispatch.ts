@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
 import { sendWhatsAppTemplate, templateFor, whatsappConfigured } from "./whatsapp";
 
 type Row = { id: string; type: string; to_phone: string; body: string; attempts: number };
@@ -7,7 +8,7 @@ type Row = { id: string; type: string; to_phone: string; body: string; attempts:
 /** Envia notificações na fila pela API do WhatsApp (se configurada). Nunca simula envio. */
 export async function dispatchQueued(filter?: { appointmentId?: string }, limit = 50): Promise<{ sent: number; failed: number; skipped: number }> {
   const out = { sent: 0, failed: 0, skipped: 0 };
-  if (!whatsappConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return out;
+  if (!whatsappConfigured() || !env.serviceRoleKey) return out;
   const admin = createAdminClient();
   let q = admin.from("notifications").select("id, type, to_phone, body, attempts").eq("status", "queued").lt("attempts", 5).order("created_at").limit(limit);
   if (filter?.appointmentId) q = q.eq("appointment_id", filter.appointmentId);

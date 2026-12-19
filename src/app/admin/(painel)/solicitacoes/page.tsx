@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { APPT_SELECT, listBarbers, normalizeAppt } from "@/lib/admin/queries";
 import { Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { AppointmentActions } from "@/components/admin/appointment-actions";
@@ -11,7 +12,8 @@ export const metadata = { title: "Solicitações" };
 export default async function RequestsPage() {
   await requireStaff("appointments.manage");
   const sb = await createClient();
-  await sb.rpc("release_expired_holds").then(() => null, () => null);
+  // Manutenção (expira pedidos/retenções) pelo servidor: a função não é exposta a usuários logados
+  try { await createAdminClient().rpc("release_expired_holds"); } catch { /* sem chave secreta: a rotina /api/cron cuida disso */ }
   const [{ data }, barbers] = await Promise.all([
     sb.from("appointments").select(APPT_SELECT).eq("status", "pending").order("starts_at"),
     listBarbers(true),

@@ -27,9 +27,9 @@ Logins do painel (`/admin`), todos com a senha `demo1234`:
 
 Os dados ficam na pasta `.demo-data/`, que não vai para o Git. No modo demonstração não há envio de e-mail nem de WhatsApp. A "Minha conta" do cliente entra direto com o e-mail informado.
 
-O modo demonstração liga sozinho quando não há Supabase configurado, ou quando `DEMO_MODE=1`. Com as variáveis do Supabase preenchidas e sem `DEMO_MODE`, o sistema usa o Supabase normalmente.
+O modo demonstração liga com `DEMO_MODE=1` (os scripts `npm run demo*` já fazem isso) ou, só em desenvolvimento, quando não há Supabase configurado. Com as variáveis do Supabase preenchidas e sem `DEMO_MODE`, o sistema usa o Supabase normalmente.
 
-**Publicação na Hostinger:** use um plano com suporte a apps Node.js / Next.js (Web Apps Hosting ou VPS), apontando para o Supabase em produção (seção 4).
+**Publicação na Hostinger:** veja [HOSTINGER.md](HOSTINGER.md) (plano Business/Cloud com Node.js Web Apps ou VPS), apontando para o Supabase em produção. Em produção o modo demonstração só liga com `DEMO_MODE=1` explícito.
 
 ## 1. O que existe
 
@@ -117,11 +117,13 @@ Para um projeto novo:
    ```
 3. Entre em `/admin/login`. Os demais acessos (administradores e barbeiros) são criados em **Equipe e permissões**.
 
-### 4.3 Vercel
-1. Importe o repositório na Vercel (framework Next.js detectado automaticamente).
-2. Cadastre as variáveis de `.env.example` em *Settings › Environment Variables*. `SUPABASE_SECRET_KEY` (ou `SUPABASE_SERVICE_ROLE_KEY`) **nunca** deve ter prefixo `NEXT_PUBLIC_`.
-3. Faça o deploy e configure o domínio em *Settings › Domains*; depois atualize `NEXT_PUBLIC_SITE_URL` e a URL no Supabase (4.1, passo 4).
-4. A rotina `/api/cron` roda 1×/dia no plano gratuito da Vercel (`vercel.json`). Para lembretes mais precisos, use o `pg_cron` (4.1, passo 6) ou um plano com cron mais frequente.
+### 4.3 Hostinger
+Passo a passo completo em **[HOSTINGER.md](HOSTINGER.md)**. Resumo:
+1. Plano com Node.js: **Business/Cloud (Node.js Web Apps)** ou **VPS**. Os planos Single/Premium (só estático/PHP) não rodam o sistema.
+2. Cadastre as variáveis de `.env.example` **antes do primeiro build**. `SUPABASE_SECRET_KEY` (ou `SUPABASE_SERVICE_ROLE_KEY`) **nunca** deve ter prefixo `NEXT_PUBLIC_`.
+3. Build `npm run build`, início `npm start`, Node 22. Configure o domínio/SSL e atualize `NEXT_PUBLIC_SITE_URL` e a URL no Supabase (4.1, passo 4).
+4. Rotina `/api/cron`: agendador interno (`INTERNAL_CRON_MINUTES=10`) ou Cron Job do hPanel chamando `/api/cron?key=CRON_SECRET`.
+5. Segurança (limite de tentativas, captcha Turnstile, cabeçalhos/HTTPS, uploads, ordem das migrations 0800/0900): [HOSTINGER.md, seção 6](HOSTINGER.md#6-segurança).
 
 ### 4.4 Desenvolvimento local
 ```bash

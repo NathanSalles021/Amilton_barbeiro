@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Banco e arquivos do modo demonstração
 /.demo-data
+
+# Pacote de upload para a Hostinger (npm run pacote:hostinger)
+/hostinger-deploy.zip

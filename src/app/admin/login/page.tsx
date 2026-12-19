@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Field, Input } from "@/components/ui/field";
+import { Turnstile } from "@/components/ui/turnstile";
 import { requestPasswordReset, signIn } from "./actions";
 import { isDemoMode } from "@/lib/demo/mode";
 import { DEMO_LOGINS, DEMO_PASSWORD } from "@/lib/demo/demo-data";
@@ -25,12 +26,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <input type="hidden" name="next" value={next ?? ""} />
             <Field label="E-mail"><Input name="email" type="email" autoComplete="email" required /></Field>
             <Field label="Senha"><Input name="password" type="password" autoComplete="current-password" required minLength={6} /></Field>
+            <Turnstile action="login" />
             <SubmitButton className="w-full" pendingText="Entrando…">Entrar</SubmitButton>
           </ActionForm>
           <details className="mt-5 text-sm text-smoke">
             <summary className="cursor-pointer">Esqueci minha senha</summary>
             <ActionForm action={requestPasswordReset} className="mt-3 space-y-3">
               <Input name="email" type="email" placeholder="seu@email.com" required />
+              <Turnstile action="senha" />
               <SubmitButton size="sm" variant="subtle" pendingText="Enviando…">Enviar link</SubmitButton>
             </ActionForm>
           </details>

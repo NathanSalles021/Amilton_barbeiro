@@ -5,6 +5,7 @@ import { Check, ChevronLeft, Clock, Loader2, Shuffle, Tag, User, X } from "lucid
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { cn } from "@/components/ui/cn";
+import { Turnstile } from "@/components/ui/turnstile";
 import {
   PAYMENT_METHOD_LABEL, WEEKDAYS_SHORT, addDaysKey, fmtDateLong, fmtTime, localDateKey, money, weekdayOfKey,
 } from "@/lib/format";
@@ -53,6 +54,8 @@ export function BookingWizard(props: {
   const [checkingCoupon, startCoupon] = useTransition();
   const [loadingSlots, startSlots] = useTransition();
   const [submitting, startSubmit] = useTransition();
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   // Se veio de "Agendar com X", sem serviço escolhido: leva ao passo do profissional já marcado
   useEffect(() => {
@@ -118,8 +121,9 @@ export function BookingWizard(props: {
       const r = await submitRequest({
         serviceId: service.id, barberId: barberId, startsAt: slot.starts_at, name: name.trim(), phone: phoneDigits,
         paymentMethod: method, notes: notes.trim() || undefined, previousToken: props.previous?.token,
-        coupon: coupon?.code,
+        coupon: coupon?.code, captcha: captcha ?? undefined,
       });
+      setCaptchaReset((n) => n + 1); // token do captcha é de uso único
       if (r.ok && r.data) {
         try { localStorage.setItem("bdm_cliente", JSON.stringify({ name: name.trim(), phone })); } catch { /* ignore */ }
         router.push(`/agendamento/${r.data.token}?novo=1`);
@@ -358,6 +362,7 @@ export function BookingWizard(props: {
             Sua solicitação será analisada pela barbearia. O horário só fica garantido depois da <strong>aprovação</strong>.
             {props.holdMinutes > 0 && ` Reservamos este horário para você por até ${props.holdMinutes >= 60 ? `${Math.round(props.holdMinutes / 60)}h` : `${props.holdMinutes} min`} enquanto analisamos.`}
           </p>
+          <Turnstile action="agendar" onToken={setCaptcha} resetSignal={captchaReset} />
           <Button size="lg" className="w-full" onClick={submit} disabled={submitting}>
             {submitting ? <><Loader2 className="size-5 animate-spin" /> Enviando…</> : "Enviar solicitação"}
           </Button>

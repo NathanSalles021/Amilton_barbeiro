@@ -14,6 +14,7 @@ export const DEMO_DIR = path.join(ROOT, ".demo-data");
 const MIGRATIONS = [
   "20261213000100_schema", "20261213000200_functions", "20261213000300_rls",
   "20261213000500_admin_helpers", "20261213000600_coupons_customer_access", "20261213000700_function_search_path",
+  "20261219000800_security_hardening", "20261219000900_lock_public_booking_rpc",
 ];
 
 // Ambiente mínimo do Supabase: papéis, auth.users (com senha) e auth.uid()
@@ -59,7 +60,7 @@ async function open(): Promise<PGlite> {
 
 async function init(db: PGlite) {
   const exists = await db.query<{ ok: boolean }>("select to_regclass('public.shop_settings') is not null as ok");
-  if (exists.rows[0]?.ok) return;
+  if (exists.rows[0]?.ok) return upgrade(db);
   console.log("[demo] criando o banco de demonstração…");
   await db.exec("begin");
   try {
@@ -69,6 +70,8 @@ async function init(db: PGlite) {
     }
     await db.exec(fs.readFileSync(path.join(ROOT, "supabase", "seed.sql"), "utf8"));
     await db.exec(DEMO_DATA_SQL);
+    await db.exec(APPLIED_SQL);
+    await db.query(`insert into auth._demo_migrations(name) select unnest($1::text[]) on conflict do nothing`, [MIGRATIONS]);
     await db.exec("commit");
   } catch (e) {
     await db.exec("rollback");
@@ -76,6 +79,32 @@ async function init(db: PGlite) {
     throw e;
   }
   console.log("[demo] banco pronto.");
+}
+
+// Controle das migrations aplicadas no banco de demonstração (fora do schema public)
+const APPLIED_SQL = `create table if not exists auth._demo_migrations (name text primary key);`;
+const FIRST_RELEASE = MIGRATIONS.slice(0, 6); // bancos criados antes do controle já tinham estas
+
+/** Banco de demonstração já existente: aplica só as migrations novas. */
+async function upgrade(db: PGlite) {
+  await db.exec(APPLIED_SQL);
+  const r = await db.query<{ name: string }>("select name from auth._demo_migrations");
+  const done = new Set(r.rows.length ? r.rows.map((x) => x.name) : FIRST_RELEASE);
+  const pending = MIGRATIONS.filter((m) => !done.has(m));
+  if (!pending.length) return;
+  console.log(`[demo] atualizando o banco de demonstração (${pending.length} migration(s))…`);
+  await db.exec("begin");
+  try {
+    for (const m of pending) {
+      await db.exec(fs.readFileSync(path.join(ROOT, "supabase", "migrations", `${m}.sql`), "utf8"));
+    }
+    await db.query(`insert into auth._demo_migrations(name) select unnest($1::text[]) on conflict do nothing`, [[...done, ...pending]]);
+    await db.exec("commit");
+  } catch (e) {
+    await db.exec("rollback");
+    console.error("[demo] falha ao atualizar o banco:", e);
+    throw e;
+  }
 }
 
 function state(): State {

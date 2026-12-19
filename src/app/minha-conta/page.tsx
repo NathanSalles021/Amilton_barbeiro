@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/env";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Field, Input } from "@/components/ui/field";
+import { Turnstile } from "@/components/ui/turnstile";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import {
@@ -34,6 +35,7 @@ export default async function MyAccountPage() {
             <p className="mb-4 text-sm text-smoke">Entre com seu e-mail para acompanhar os agendamentos feitos enquanto estiver conectado.</p>
             <ActionForm action={sendLoginLink} className="space-y-4">
               <Field label="E-mail"><Input name="email" type="email" autoComplete="email" required /></Field>
+              <Turnstile action="minha_conta" />
               <SubmitButton className="w-full" pendingText="Enviando…">Receber link de acesso</SubmitButton>
             </ActionForm>
             <p className="mt-5 text-xs text-smoke">Não precisa de conta para agendar: o link do seu agendamento também mostra o status.</p>

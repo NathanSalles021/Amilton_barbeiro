@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Carousel } from "./carousel";
 
 export function Gallery({ images }: { images: { id: string; url: string; caption: string | null }[] }) {
   const [i, setI] = useState<number | null>(null);
@@ -20,17 +21,22 @@ export function Gallery({ images }: { images: { id: string; url: string; caption
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+      <Carousel label="Galeria de fotos" itemClassName="w-[72%] sm:w-[44%] md:w-[calc((100%-3rem)/4)]">
         {images.map((img, idx) => (
-          <button key={img.id} onClick={() => setI(idx)}
-            className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-graphite focus-visible:outline-2 focus-visible:outline-gold"
+          <button key={img.id} type="button" onClick={() => setI(idx)}
+            className="group relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-graphite focus-visible:outline-2 focus-visible:outline-gold"
             aria-label={`Ampliar foto${img.caption ? `: ${img.caption}` : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img.url} alt={img.caption ?? "Trabalho da Barbearia dos Mano"} loading="lazy"
               className="size-full object-cover transition duration-500 group-hover:scale-105" />
+            {img.caption && (
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pt-10 text-left text-xs uppercase tracking-widest text-bone/90">
+                {img.caption}
+              </span>
+            )}
           </button>
         ))}
-      </div>
+      </Carousel>
       {i !== null && (
         <div role="dialog" aria-modal="true" aria-label="Foto ampliada" className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4" onClick={close}>
           <button className="absolute right-4 top-4 rounded-full bg-white/10 p-2" onClick={close} aria-label="Fechar"><X /></button>

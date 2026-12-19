@@ -26,6 +26,7 @@ const MESSAGES: Record<string, string> = {
   COUPON_NOT_APPLICABLE: "Esse cupom não vale para o serviço escolhido.",
   COUPON_LIMIT: "Esse cupom atingiu o limite de usos.",
   SUPABASE_NOT_CONFIGURED: "O sistema ainda não foi configurado (Supabase).",
+  SUPABASE_SERVICE_ROLE_NOT_CONFIGURED: "O sistema ainda não foi configurado (chave secreta do Supabase).",
 };
 
 /** Traduz erros do banco (códigos de negócio, constraints) em mensagens amigáveis. */
