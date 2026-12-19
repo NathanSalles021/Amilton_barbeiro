@@ -33,17 +33,17 @@ export default async function RequestsPage() {
           {rows.map((a) => (
             <li key={a.id}>
               <Card className={clash.has(a.id) ? "border-amber-500/40" : ""}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
                     <Link href={`/admin/agendamentos/${a.id}`} className="text-lg font-semibold hover:text-gold-light">{a.customer?.name}</Link>
                     <p className="text-sm text-smoke">{phoneDisplay(a.customer?.phone)}</p>
                   </div>
-                  <p className="text-right text-sm">
+                  <p className="shrink-0 text-right text-sm">
                     <span className="block font-display text-2xl text-gold-light">{fmtTime(a.starts_at)}</span>
-                    <span className="block text-smoke first-letter:uppercase">{fmtDateLong(a.starts_at)}</span>
+                    <span className="block max-w-[9rem] text-xs text-smoke first-letter:uppercase sm:max-w-none sm:text-sm">{fmtDateLong(a.starts_at)}</span>
                   </p>
                 </div>
-                <p className="mt-3 text-sm">{a.service?.name} · <strong>{a.barber?.name}</strong> · {money(a.price_cents)} · {PAYMENT_METHOD_LABEL[a.payment_method]}</p>
+                <p className="mt-3 break-words text-sm">{a.service?.name} · <strong>{a.barber?.name}</strong> · {money(a.price_cents)} · {PAYMENT_METHOD_LABEL[a.payment_method]}</p>
                 {a.customer_notes && <p className="mt-1 text-sm text-smoke">“{a.customer_notes}”</p>}
                 <p className="mt-1 text-xs text-smoke">
                   Pedido em {fmtDateTime(a.created_at)}

@@ -54,7 +54,7 @@ export default async function BookingStatusPage({ params, searchParams }: { para
   return (
     <main className="min-h-dvh bg-grain px-4 py-10">
       <div className="mx-auto max-w-lg space-y-5">
-        <Link href="/" className="font-display text-xl tracking-wider"><span className="text-gold-gradient">Barbearia</span> dos Mano</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center font-display text-xl tracking-wider"><span><span className="text-gold-gradient">Barbearia</span> dos Mano</span></Link>
         <div className="rounded-2xl border border-white/5 bg-graphite/80 p-6 text-center">
           <Icon className={`mx-auto size-12 ${b.status === "confirmed" || b.status === "completed" ? "text-emerald-400" : b.status === "pending" ? "text-gold" : "text-red-400"}`} />
           {novo && b.status === "pending" && <p className="mt-3 text-sm font-semibold text-gold-light">Solicitação enviada!</p>}

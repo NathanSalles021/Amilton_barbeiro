@@ -24,7 +24,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
   const svc = s as Service;
   return (
     <>
-      <Link href="/admin/servicos" className="mb-3 inline-flex items-center gap-1 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Serviços</Link>
+      <Link href="/admin/servicos" className="mb-2 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Serviços</Link>
       <PageHeader title={svc.name} />
       <Card className="max-w-3xl">
         <EditServiceForm s={svc} imageUrl={mediaUrl(svc.image_path)} barbers={barbers.map((b) => ({ id: b.id, name: b.name + (b.active ? "" : " (inativo)") }))} selected={(links ?? []).map((l) => l.barber_id)} />

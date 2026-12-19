@@ -33,7 +33,7 @@ export function EditServiceForm({ s, barbers, selected, imageUrl }: { s: Service
         <Base s={s} />
         <Field label="Descrição" className="sm:col-span-2"><Textarea name="description" defaultValue={s.description ?? ""} maxLength={300} /></Field>
         <Field label="Imagem">
-          <input type="file" name="image" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm text-smoke file:mr-3 file:rounded-lg file:border-0 file:bg-steel file:px-3 file:py-2 file:text-bone" />
+          <input type="file" name="image" accept="image/jpeg,image/png,image/webp" className="block w-full min-h-11 text-sm text-smoke file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-steel file:px-4 file:text-bone desk:min-h-9 desk:file:min-h-9" />
         </Field>
         <div className="flex items-end gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}

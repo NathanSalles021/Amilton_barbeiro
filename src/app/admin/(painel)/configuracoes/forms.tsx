@@ -5,7 +5,7 @@ import { PAYMENT_METHOD_LABEL } from "@/lib/format";
 import type { ShopSettings } from "@/lib/types";
 import { saveContentAction, saveSettingsAction } from "./actions";
 
-const fileCls = "block w-full text-sm text-smoke file:mr-3 file:rounded-lg file:border-0 file:bg-steel file:px-3 file:py-2 file:text-bone";
+const fileCls = "block w-full min-h-11 text-sm text-smoke file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-steel file:px-4 file:text-bone desk:min-h-9 desk:file:min-h-9";
 
 function H({ children }: { children: React.ReactNode }) {
   return <h3 className="sm:col-span-2 mt-4 border-b border-white/5 pb-2 font-display text-xl uppercase tracking-wide text-gold-light">{children}</h3>;

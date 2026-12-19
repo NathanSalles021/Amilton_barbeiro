@@ -30,9 +30,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <SubmitButton className="w-full" pendingText="Entrando…">Entrar</SubmitButton>
           </ActionForm>
           <details className="mt-5 text-sm text-smoke">
-            <summary className="cursor-pointer">Esqueci minha senha</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center">Esqueci minha senha</summary>
             <ActionForm action={requestPasswordReset} className="mt-3 space-y-3">
-              <Input name="email" type="email" placeholder="seu@email.com" required />
+              <Field label="E-mail da conta"><Input name="email" type="email" autoComplete="email" placeholder="seu@email.com" required /></Field>
               <Turnstile action="senha" />
               <SubmitButton size="sm" variant="subtle" pendingText="Enviando…">Enviar link</SubmitButton>
             </ActionForm>

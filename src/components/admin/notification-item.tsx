@@ -35,7 +35,7 @@ export function NotificationItem({ n, statusLink }: { n: NotificationView; statu
       {(n.status === "queued" || n.status === "failed") && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <a href={waLink(n.to_phone, text)} target="_blank" rel="noopener"
-            className="inline-flex h-9 items-center gap-2 rounded-xl bg-emerald-600/90 px-3 text-sm font-semibold text-white hover:bg-emerald-600">
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600/90 desk:min-h-9 px-3 text-sm font-semibold text-white hover:bg-emerald-600">
             <WhatsAppIcon className="size-4" /> Abrir no WhatsApp
           </a>
           <ActionForm action={markSentAction}>

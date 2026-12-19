@@ -38,7 +38,7 @@ export default async function BarberPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      {(canManage || canSchedule) && <Link href="/admin/profissionais" className="mb-3 inline-flex items-center gap-1 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Profissionais</Link>}
+      {(canManage || canSchedule) && <Link href="/admin/profissionais" className="mb-2 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Profissionais</Link>}
       <PageHeader title={barber.name} actions={<ButtonLink href={`/admin?barbeiro=${id}`} variant="outline" size="sm">Ver desempenho</ButtonLink>} />
       <div className="grid gap-5 xl:grid-cols-2">
         <Card><h2 className="mb-4 font-semibold">Perfil</h2>

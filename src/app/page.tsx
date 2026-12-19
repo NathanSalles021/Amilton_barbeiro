@@ -334,7 +334,7 @@ export default async function Home() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       {routes.map((r) => (
                         <a key={r.label} href={r.href} target="_blank" rel="noopener"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs text-bone/85 transition hover:border-gold/50 hover:text-gold-light">
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/10 px-4 text-sm text-bone/85 md:min-h-9 md:px-3 md:text-xs transition hover:border-gold/50 hover:text-gold-light">
                           <Navigation className="size-3.5" /> {r.label}
                         </a>
                       ))}
@@ -358,7 +358,7 @@ export default async function Home() {
             </div>
             {s.maps_embed_url ? (
               <iframe src={s.maps_embed_url} title={`Mapa da ${s.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-                className="h-72 w-full rounded-2xl border border-white/5 grayscale invert-[0.9] md:h-full md:min-h-80" />
+                className="h-72 w-full rounded-2xl border border-white/5 grayscale invert-[0.9] md:h-full desk:min-h-80" />
             ) : null}
           </div>
         </Section>
@@ -370,13 +370,13 @@ export default async function Home() {
             <p className="font-display text-2xl uppercase tracking-wider text-bone">{s.name}</p>
             {s.tagline && <p className="mt-1">{s.tagline}</p>}
           </div>
-          <nav aria-label="Rodapé" className="flex flex-col gap-2">
-            {links.map((l) => <a key={l.href} href={l.href} className="hover:text-bone">{l.label}</a>)}
+          <nav aria-label="Rodapé" className="flex flex-col md:gap-1">
+            {links.map((l) => <a key={l.href} href={l.href} className="flex min-h-11 items-center hover:text-bone desk:min-h-8">{l.label}</a>)}
           </nav>
-          <div className="flex flex-col gap-2">
-            <a href="/agendar" className="text-gold-light hover:underline">Agendar horário</a>
-            <a href="/minha-conta" className="hover:text-bone">Minha conta</a>
-            <a href="/admin" className="hover:text-bone">Área da equipe</a>
+          <div className="flex flex-col md:gap-1">
+            <a href="/agendar" className="flex min-h-11 items-center text-gold-light hover:underline desk:min-h-8">Agendar horário</a>
+            <a href="/minha-conta" className="flex min-h-11 items-center hover:text-bone desk:min-h-8">Minha conta</a>
+            <a href="/admin" className="flex min-h-11 items-center hover:text-bone desk:min-h-8">Área da equipe</a>
           </div>
         </div>
         <p className="mx-auto mt-10 max-w-6xl border-t border-white/5 pt-6 text-xs">© {new Date().getFullYear()} {s.name}. Todos os direitos reservados.</p>

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Desktop de verdade: tela larga E mouse/trackpad. Tablets (toque) mantêm alvos de 44px e campos de 16px. */
+@custom-variant desk (@media (width >= 64rem) and (pointer: fine));
+
 @theme {
   --color-ink: #0a0a0b;
   --color-coal: #111214;

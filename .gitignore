@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Pacote de upload para a Hostinger (npm run pacote:hostinger)
 /hostinger-deploy.zip
+
+# Auditoria responsiva (npm run audit:responsivo)
+/.audit

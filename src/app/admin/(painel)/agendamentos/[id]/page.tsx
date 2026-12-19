@@ -44,10 +44,10 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <Link href="/admin/agenda" className="mb-3 inline-flex items-center gap-1 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Agenda</Link>
+      <Link href="/admin/agenda" className="mb-2 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Agenda</Link>
       <PageHeader title={a.customer?.name ?? "Agendamento"} description={`${a.service?.name} · ${fmtDateLong(a.starts_at)} às ${fmtTime(a.starts_at)}`} actions={<StatusBadge s={a.status} />} />
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
+        <div className="min-w-0 space-y-5 lg:col-span-2">
           <Card>
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div><dt className="text-smoke">Serviço</dt><dd className="font-medium">{a.service?.name} ({a.service?.duration_minutes} min)</dd></div>
@@ -95,17 +95,17 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
           </Card>
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Card>
             <h2 className="mb-2 font-semibold">Cliente</h2>
             <p className="font-medium">{a.customer?.name}</p>
             {a.customer?.phone && (
-              <div className="mt-1 flex flex-wrap gap-3 text-sm">
-                <a href={`tel:+${a.customer.phone}`} className="inline-flex items-center gap-1 text-gold-light"><Phone className="size-3.5" />{phoneDisplay(a.customer.phone)}</a>
-                <a href={waLink(a.customer.phone)} target="_blank" rel="noopener" className="text-emerald-300 underline">WhatsApp</a>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                <a href={`tel:+${a.customer.phone}`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-steel px-3 text-gold-light hover:bg-white/5 desk:min-h-9"><Phone className="size-4" aria-hidden /><span className="truncate">{phoneDisplay(a.customer.phone)}</span></a>
+                <a href={waLink(a.customer.phone)} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-500/30 px-3 text-emerald-300 hover:bg-emerald-500/10 desk:min-h-9">WhatsApp</a>
               </div>
             )}
-            {a.customer && <Link href={`/admin/clientes/${a.customer.id}`} className="mt-3 inline-block text-sm underline text-smoke">Ver histórico</Link>}
+            {a.customer && <Link href={`/admin/clientes/${a.customer.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm text-smoke underline desk:min-h-0">Ver histórico</Link>}
             <p className="mt-3 break-all text-xs text-smoke">Link do cliente: <a className="underline" href={statusLink} target="_blank" rel="noopener">{statusLink}</a></p>
           </Card>
 

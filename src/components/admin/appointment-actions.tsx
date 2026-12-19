@@ -1,4 +1,5 @@
 "use client";
+import { ChevronDown } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import {
@@ -12,10 +13,11 @@ type Pro = { id: string; name: string };
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="group rounded-xl border border-white/5 bg-coal/60 open:bg-coal">
-      <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium marker:hidden">
-        <span className="text-bone/90 group-open:text-gold-light">{title}</span>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-medium desk:min-h-11 [&::-webkit-details-marker]:hidden">
+        <span className="flex-1 text-bone/90 group-open:text-gold-light">{title}</span>
+        <ChevronDown className="size-4 shrink-0 text-smoke transition-transform group-open:rotate-180" aria-hidden />
       </summary>
-      <div className="px-4 pb-4">{children}</div>
+      <div className="px-4 pb-4 [&_button[type=submit]]:w-full sm:[&_button[type=submit]]:w-auto">{children}</div>
     </details>
   );
 }
@@ -40,10 +42,10 @@ export function AppointmentActions({
     <div className="space-y-2">
       {canManage && status === "pending" && (
         <>
-          <ActionForm action={approveAction} className="flex flex-wrap items-end gap-2">
+          <ActionForm action={approveAction} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
             <input type="hidden" name="id" value={id} />
-            {!compact && <div className="min-w-48 flex-1">{barberSelect("barber_id", "Aprovar com")}</div>}
-            <SubmitButton pendingText="Aprovando…">Aprovar</SubmitButton>
+            {!compact && <div className="min-w-0 sm:min-w-48 sm:flex-1">{barberSelect("barber_id", "Aprovar com")}</div>}
+            <SubmitButton pendingText="Aprovando…" className="w-full sm:w-auto">Aprovar</SubmitButton>
           </ActionForm>
           <Panel title="Recusar">
             <ActionForm action={rejectAction} confirm="Recusar esta solicitação?" className="space-y-3">
@@ -85,7 +87,7 @@ export function AppointmentActions({
         </>
       )}
       {canOutcome && ["confirmed", "completed", "no_show"].includes(status) && started && (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&_button]:w-full sm:[&_button]:w-auto">
           {status !== "completed" && (
             <ActionForm action={outcomeAction}>
               <input type="hidden" name="id" value={id} /><input type="hidden" name="status" value="completed" />

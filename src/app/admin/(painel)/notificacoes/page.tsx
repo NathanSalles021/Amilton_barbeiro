@@ -27,7 +27,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       </Card>
       <nav className="mb-4 flex gap-2 text-sm">
         {tabs.map(([k, l]) => (
-          <Link key={k} href={`?status=${k}`} className={`rounded-lg px-3 py-1.5 ${status === k ? "bg-gold/15 text-gold-light" : "text-smoke hover:text-bone"}`}>{l}</Link>
+          <Link key={k} href={`?status=${k}`} className={`inline-flex min-h-11 items-center rounded-lg px-3 desk:min-h-9 ${status === k ? "bg-gold/15 text-gold-light" : "text-smoke hover:text-bone"}`}>{l}</Link>
         ))}
       </nav>
       {!data?.length ? <EmptyState title="Nada por aqui" text="Nenhuma notificação neste filtro." /> : (

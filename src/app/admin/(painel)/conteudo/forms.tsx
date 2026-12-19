@@ -7,7 +7,7 @@ export function AddGalleryForm({ barbers }: { barbers: { id: string; name: strin
   return (
     <ActionForm action={addGalleryAction} resetOnSuccess className="grid gap-3 sm:grid-cols-4 sm:items-end">
       <Field label="Fotos (até 12)" className="sm:col-span-2">
-        <input type="file" name="images" multiple required accept="image/jpeg,image/png,image/webp" className="block w-full text-sm text-smoke file:mr-3 file:rounded-lg file:border-0 file:bg-steel file:px-3 file:py-2 file:text-bone" />
+        <input type="file" name="images" multiple required accept="image/jpeg,image/png,image/webp" className="block w-full min-h-11 text-sm text-smoke file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-steel file:px-4 file:text-bone desk:min-h-9 desk:file:min-h-9" />
       </Field>
       <Field label="Legenda"><Input name="caption" maxLength={120} /></Field>
       <Field label="Profissional">

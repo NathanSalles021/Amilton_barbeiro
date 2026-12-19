@@ -27,9 +27,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const history = (appts ?? []).map(normalizeAppt);
   return (
     <>
-      <Link href="/admin/clientes" className="mb-3 inline-flex items-center gap-1 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Clientes</Link>
+      <Link href="/admin/clientes" className="mb-2 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-smoke hover:text-bone"><ArrowLeft className="size-4" /> Clientes</Link>
       <PageHeader title={customer.name} description={`${phoneDisplay(customer.phone)} · cliente desde ${fmtDate(customer.created_at)}`}
-        actions={<a href={waLink(customer.phone)} target="_blank" rel="noopener" className="rounded-xl bg-emerald-600/90 px-4 py-2 text-sm font-semibold text-white">WhatsApp</a>} />
+        actions={<a href={waLink(customer.phone)} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600/90 px-4 text-sm font-semibold text-white">WhatsApp</a>} />
       <div className="mb-5 grid grid-cols-3 gap-3">
         <Card><p className="text-xs text-smoke">Visitas</p><p className="font-display text-3xl">{ov?.visits ?? 0}</p></Card>
         <Card><p className="text-xs text-smoke">Último atendimento</p><p className="font-display text-3xl">{ov?.last_visit ? fmtDate(ov.last_visit) : "—"}</p></Card>
@@ -51,7 +51,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             <ul className="divide-y divide-white/5">
               {history.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/admin/agendamentos/${a.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-gold-light">
+                  <Link href={`/admin/agendamentos/${a.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2.5 text-sm hover:text-gold-light desk:min-h-0">
                     <span>{fmtDateTime(a.starts_at)} · {a.service?.name} · <span className="text-smoke">{a.barber?.name} · {money(a.price_cents)}</span></span>
                     <StatusBadge s={a.status} />
                   </Link>

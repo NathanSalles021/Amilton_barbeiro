@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { fmtDateTime } from "@/lib/format";
+import { compactInputCls } from "@/components/ui/field";
 
 export const metadata = { title: "Histórico de alterações" };
 const ENTITY: Record<string, string> = {
@@ -33,26 +34,26 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title="Histórico de alterações" description="Registro automático de todas as alterações relevantes, com autor e horário." />
       <form className="mb-4 flex gap-2 text-sm" action="/admin/auditoria">
-        <select name="entidade" defaultValue={sp.entidade ?? ""} className="rounded-lg border border-steel bg-coal px-2 py-1.5"><option value="">Tudo</option>{Object.entries(ENTITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <button className="rounded-lg bg-steel px-3">Filtrar</button>
+        <select name="entidade" aria-label="Tipo de registro" defaultValue={sp.entidade ?? ""} className={`${compactInputCls} min-w-0 flex-1 sm:w-auto sm:flex-none`}><option value="">Tudo</option>{Object.entries(ENTITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <button className="min-h-11 shrink-0 rounded-lg bg-steel px-4 font-medium desk:min-h-9">Filtrar</button>
       </form>
       {!data?.length ? <EmptyState title="Sem registros" /> : (
         <ul className="divide-y divide-white/5 rounded-2xl border border-white/5 bg-graphite/50 text-sm">
           {data.map((r) => {
             const d = r.action === "update" ? diff(r.old_data, r.new_data) : null;
             return (
-              <li key={r.id} className="px-4 py-3">
+              <li key={r.id} className="min-w-0 px-4 py-3">
                 <p><span className="text-smoke">{fmtDateTime(r.created_at)}</span> · <strong>{r.actor_id ? (who.get(r.actor_id) ?? "Usuário removido") : "Cliente / sistema"}</strong> {ACTION[r.action] ?? r.action} <strong>{ENTITY[r.entity] ?? r.entity}</strong>
-                  {r.entity === "appointments" && r.entity_id && <> · <Link className="underline" href={`/admin/agendamentos/${r.entity_id}`}>abrir</Link></>}</p>
+                  {r.entity === "appointments" && r.entity_id && <> · <Link className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 underline desk:min-h-0 desk:min-w-0 desk:px-0" href={`/admin/agendamentos/${r.entity_id}`}>abrir</Link></>}</p>
                 {d && d.length > 0 && <p className="mt-1 break-all font-mono text-xs text-smoke">{d.join(" · ")}</p>}
               </li>
             );
           })}
         </ul>
       )}
-      <nav className="mt-4 flex gap-2 text-sm">
-        {page > 1 && <Link className="rounded-lg bg-steel px-3 py-1.5" href={`?entidade=${sp.entidade ?? ""}&p=${page - 1}`}>Anterior</Link>}
-        {data?.length === 100 && <Link className="rounded-lg bg-steel px-3 py-1.5" href={`?entidade=${sp.entidade ?? ""}&p=${page + 1}`}>Próxima</Link>}
+      <nav className="mt-4 flex gap-2 text-sm" aria-label="Paginação">
+        {page > 1 && <Link className="inline-flex min-h-11 items-center rounded-lg bg-steel px-4" href={`?entidade=${sp.entidade ?? ""}&p=${page - 1}`}>Anterior</Link>}
+        {data?.length === 100 && <Link className="inline-flex min-h-11 items-center rounded-lg bg-steel px-4" href={`?entidade=${sp.entidade ?? ""}&p=${page + 1}`}>Próxima</Link>}
       </nav>
     </>
   );

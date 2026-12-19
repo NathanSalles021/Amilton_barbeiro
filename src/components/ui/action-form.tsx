@@ -69,7 +69,7 @@ export function Toaster() {
     return () => window.removeEventListener("bdm:toast", on);
   }, []);
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(92vw,380px)] flex-col gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:w-[380px] lg:bottom-4" aria-live="polite">
       {items.map((t) => (
         <div key={t.id} role="status" className={cn("pointer-events-auto rounded-xl px-4 py-3 text-sm shadow-2xl ring-1 backdrop-blur",
           t.ok ? "bg-emerald-950/90 text-emerald-200 ring-emerald-500/30" : "bg-red-950/90 text-red-200 ring-red-500/30")}>{t.text}</div>

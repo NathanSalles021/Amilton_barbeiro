@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-dvh">
         {isDemoMode() && (
-          <div className="fixed bottom-24 left-3 z-[60] md:bottom-3 rounded-full bg-amber-500/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink shadow-lg print:hidden">
+          <div className="fixed bottom-24 left-3 z-[60] md:bottom-3 rounded-full bg-amber-500/90 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-ink shadow-lg print:hidden">
             Modo demonstração · dados fictícios
           </div>
         )}

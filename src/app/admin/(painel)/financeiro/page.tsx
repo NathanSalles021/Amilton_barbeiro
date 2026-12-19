@@ -5,6 +5,7 @@ import { listBarbers } from "@/lib/admin/queries";
 import { Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { PayBadge } from "@/components/admin/status";
 import { RevenueChart } from "@/components/admin/charts";
+import { FilterActions, FilterField, FilterForm, filterInputCls } from "@/components/admin/filters";
 import {
   PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, addDaysKey, fmtDate, fmtDateTime, localDateKey, localToIso, money,
 } from "@/lib/format";
@@ -69,7 +70,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     <Card>
       <h2 className="mb-3 font-semibold">{title}</h2>
       {rows.length === 0 ? <p className="text-sm text-smoke">Sem receitas.</p> : (
-        <ul className="space-y-1.5 text-sm">{rows.map(([k, v]) => <li key={k} className="flex justify-between"><span>{k}</span><span className="font-medium">{money(v)}</span></li>)}</ul>
+        <ul className="space-y-1.5 text-sm">{rows.map(([k, v]) => <li key={k} className="flex justify-between gap-3"><span className="min-w-0 break-words">{k}</span><span className="shrink-0 font-medium">{money(v)}</span></li>)}</ul>
       )}
     </Card>
   );
@@ -77,26 +78,26 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Financeiro" description="Receita = somente pagamentos confirmados manualmente. Pendentes e em análise não entram no faturamento." />
-      <form className="mb-6 flex flex-wrap items-end gap-2 text-sm" action="/admin/financeiro">
-        <label className="space-y-1"><span className="block text-xs text-smoke">De</span><input type="date" name="de" defaultValue={from} className="rounded-lg border border-steel bg-coal px-2 py-1.5" /></label>
-        <label className="space-y-1"><span className="block text-xs text-smoke">Até</span><input type="date" name="ate" defaultValue={to} className="rounded-lg border border-steel bg-coal px-2 py-1.5" /></label>
-        <label className="space-y-1"><span className="block text-xs text-smoke">Profissional</span>
-          <select name="barbeiro" defaultValue={sp.barbeiro ?? ""} className="rounded-lg border border-steel bg-coal px-2 py-1.5"><option value="">Todos</option>{barbers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label className="space-y-1"><span className="block text-xs text-smoke">Forma</span>
-          <select name="metodo" defaultValue={sp.metodo ?? ""} className="rounded-lg border border-steel bg-coal px-2 py-1.5"><option value="">Todas</option>{Object.entries(PAYMENT_METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <button className="rounded-lg bg-steel px-3 py-1.5">Aplicar</button>
-      </form>
+      <FilterForm action="/admin/financeiro" label="Filtrar financeiro">
+        <FilterField label="De"><input type="date" name="de" defaultValue={from} className={filterInputCls} /></FilterField>
+        <FilterField label="Até"><input type="date" name="ate" defaultValue={to} className={filterInputCls} /></FilterField>
+        <FilterField label="Profissional">
+          <select name="barbeiro" defaultValue={sp.barbeiro ?? ""} className={filterInputCls}><option value="">Todos</option>{barbers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></FilterField>
+        <FilterField label="Forma">
+          <select name="metodo" defaultValue={sp.metodo ?? ""} className={filterInputCls}><option value="">Todas</option>{Object.entries(PAYMENT_METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></FilterField>
+        <FilterActions reset="/admin/financeiro" />
+      </FilterForm>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card><p className="text-xs uppercase tracking-wider text-smoke">Recebido no período</p><p className="font-display text-4xl">{money(total)}</p><p className="text-xs text-smoke">{rec.length} pagamentos</p></Card>
-        <Card><p className="text-xs uppercase tracking-wider text-smoke">Em aberto (a receber)</p><p className="font-display text-4xl text-amber-300">{money(pendTotal)}</p><p className="text-xs text-smoke">{pend.length} pagamentos</p></Card>
-        <Card><p className="text-xs uppercase tracking-wider text-smoke">Ticket médio</p><p className="font-display text-4xl">{money(rec.length ? Math.round(total / rec.length) : 0)}</p></Card>
-        <Card><p className="text-xs uppercase tracking-wider text-smoke">Em análise (PIX)</p><p className="font-display text-4xl">{pend.filter((p) => p.status === "in_review").length}</p></Card>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Card><p className="text-xs uppercase tracking-wider text-smoke">Recebido no período</p><p className="font-display text-2xl tabular-nums min-[400px]:text-3xl sm:text-4xl">{money(total)}</p><p className="text-xs text-smoke">{rec.length} pagamentos</p></Card>
+        <Card><p className="text-xs uppercase tracking-wider text-smoke">Em aberto (a receber)</p><p className="font-display text-2xl tabular-nums text-amber-300 min-[400px]:text-3xl sm:text-4xl">{money(pendTotal)}</p><p className="text-xs text-smoke">{pend.length} pagamentos</p></Card>
+        <Card><p className="text-xs uppercase tracking-wider text-smoke">Ticket médio</p><p className="font-display text-2xl tabular-nums min-[400px]:text-3xl sm:text-4xl">{money(rec.length ? Math.round(total / rec.length) : 0)}</p></Card>
+        <Card><p className="text-xs uppercase tracking-wider text-smoke">Em análise (PIX)</p><p className="font-display text-2xl min-[400px]:text-3xl sm:text-4xl">{pend.filter((p) => p.status === "in_review").length}</p></Card>
       </div>
 
       <Card className="mt-5"><h2 className="mb-3 font-semibold">Receita diária</h2>{total > 0 ? <RevenueChart data={daily} /> : <p className="py-10 text-center text-sm text-smoke">Nenhum pagamento confirmado no período.</p>}</Card>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Breakdown title="Por profissional" rows={byBarber} />
         <Breakdown title="Por serviço" rows={byService} />
         <Breakdown title="Por forma de pagamento" rows={byMethod} />
@@ -116,7 +117,31 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
 function PayTable({ rows }: { rows: PayRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-white/5">
+    <>
+    {/* Celular e tablet: cards */}
+    <ul className="space-y-2 lg:hidden">
+      {rows.map((p) => (
+        <li key={p.id}>
+          <Link href={p.appointment ? `/admin/agendamentos/${p.appointment.id}` : "#"}
+            className="block rounded-2xl border border-white/5 bg-graphite/70 p-4 text-sm transition hover:border-gold/30">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{p.appointment?.customer?.name ?? "—"}</p>
+                <p className="truncate text-xs text-smoke">{p.appointment ? `${fmtDate(p.appointment.starts_at)} · ${p.appointment.service?.name ?? ""}` : ""}</p>
+              </div>
+              <p className="shrink-0 font-display text-2xl text-gold-light">{money(p.amount_cents)}</p>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-smoke">
+              <PayBadge s={p.status} />
+              <span>{PAYMENT_METHOD_LABEL[p.method]}</span>
+              {p.appointment?.barber?.name && <span>· {p.appointment.barber.name}</span>}
+              {p.paid_at && <span>· recebido {fmtDateTime(p.paid_at)}</span>}
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+    <div className="hidden overflow-x-auto rounded-2xl border border-white/5 lg:block">
       <table className="w-full text-sm">
         <thead className="bg-graphite text-left text-xs uppercase tracking-wider text-smoke">
           <tr><th className="px-4 py-3">Atendimento</th><th className="px-4">Cliente</th><th className="px-4">Profissional</th><th className="px-4">Forma</th><th className="px-4 text-right">Valor</th><th className="px-4">Status</th><th className="px-4">Recebido em</th></tr>
@@ -134,5 +159,6 @@ function PayTable({ rows }: { rows: PayRow[] }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }

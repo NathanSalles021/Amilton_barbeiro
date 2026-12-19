@@ -29,23 +29,23 @@ export function SiteHeader({ name, logoUrl, links, whatsapp }: {
   return (
     <header className={cn("fixed inset-x-0 top-0 z-40 transition-all", scrolled && !open ? "border-b border-white/5 bg-ink/90 backdrop-blur" : "bg-transparent")}>
       <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link href="/" className="flex items-center gap-3" aria-label={name} onClick={() => setOpen(false)}>
+        <Link href="/" className="flex min-h-11 items-center gap-3" aria-label={name} onClick={() => setOpen(false)}>
           {logoUrl
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={logoUrl} alt={name} className="h-10 w-auto" />
             : <span className="font-display text-2xl tracking-wider"><span className="text-gold-gradient">Barbearia</span> dos Mano</span>}
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Principal">
-          {links.map((l) => <a key={l.href} href={l.href} className="text-sm text-bone/75 transition hover:text-gold-light">{l.label}</a>)}
+          {links.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-sm text-bone/75 transition hover:text-gold-light desk:min-h-0">{l.label}</a>)}
           {whatsapp && (
             <a href={whatsapp} target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
               className="grid size-9 place-items-center rounded-full border border-white/10 text-emerald-400 transition hover:border-emerald-400/50">
               <WhatsAppIcon className="size-4" />
             </a>
           )}
-          <Link href="/agendar" className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-ink transition hover:bg-gold-light">Agendar</Link>
+          <Link href="/agendar" className="inline-flex min-h-11 items-center rounded-lg bg-gold px-4 text-sm desk:min-h-9 font-semibold text-ink transition hover:bg-gold-light">Agendar</Link>
         </nav>
-        <button className="p-2 lg:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="menu-movel">
+        <button type="button" className="-mr-2 grid size-11 place-items-center rounded-lg lg:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="menu-movel">
           {open ? <X /> : <Menu />}
         </button>
       </div>

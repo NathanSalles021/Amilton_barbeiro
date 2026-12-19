@@ -39,7 +39,7 @@ export function NotesForm({ id, value }: { id: string; value: string }) {
   return (
     <ActionForm action={notesAction} className="space-y-2">
       <input type="hidden" name="id" value={id} />
-      <Textarea name="internal_notes" defaultValue={value} maxLength={1000} placeholder="Visível apenas para a equipe" />
+      <Textarea name="internal_notes" aria-label="Observações internas" defaultValue={value} maxLength={1000} placeholder="Visível apenas para a equipe" />
       <SubmitButton size="sm" variant="subtle">Salvar</SubmitButton>
     </ActionForm>
   );

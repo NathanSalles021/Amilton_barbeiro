@@ -28,7 +28,7 @@ export function BarberProfileForm({ b, canManage, users }: {
       <Field label="Apresentação" className="sm:col-span-2"><Textarea name="bio" defaultValue={b.bio ?? ""} maxLength={400} /></Field>
       <Field label="Especialidades" hint="Separe por vírgula. Ex.: Degradê, Platinado" className="sm:col-span-2"><Input name="specialties" defaultValue={b.specialties.join(", ")} /></Field>
       <Field label="Foto" hint="JPG, PNG ou WEBP até 8 MB">
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm text-smoke file:mr-3 file:rounded-lg file:border-0 file:bg-steel file:px-3 file:py-2 file:text-bone" />
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="block w-full min-h-11 text-sm text-smoke file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-steel file:px-4 file:text-bone desk:min-h-9 desk:file:min-h-9" />
       </Field>
       <div className="flex items-end gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}

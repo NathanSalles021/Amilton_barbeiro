@@ -3,6 +3,7 @@ import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { APPT_SELECT, listBarbers, normalizeAppt } from "@/lib/admin/queries";
 import { Card, EmptyState, PageHeader } from "@/components/ui/card";
+import { FilterActions, FilterField, FilterForm, filterInputCls } from "@/components/admin/filters";
 import { StatusBadge } from "@/components/admin/status";
 import { RevenueChart, TopServicesChart } from "@/components/admin/charts";
 import { PAYMENT_METHOD_LABEL, addDaysKey, fmtTime, localDateKey, localToIso, money } from "@/lib/format";
@@ -24,7 +25,7 @@ function Stat({ label, value, hint, href }: { label: string; value: string | num
   const inner = (
     <Card className="h-full">
       <p className="text-xs uppercase tracking-wider text-smoke">{label}</p>
-      <p className="mt-1 font-display text-4xl text-bone">{value}</p>
+      <p className="mt-1 font-display text-2xl leading-tight text-bone tabular-nums min-[400px]:text-3xl sm:text-4xl">{value}</p>
       {hint && <p className="text-xs text-smoke">{hint}</p>}
     </Card>
   );
@@ -69,21 +70,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <PageHeader title={general ? "Dashboard" : `Olá, ${staff.name.split(" ")[0]}`} description="Números do período selecionado. Receita considera apenas pagamentos confirmados." />
       {sp.erro === "permissao" && <p className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">Você não tem permissão para acessar aquela página.</p>}
 
-      <form className="mb-6 flex flex-wrap items-end gap-2 text-sm" action="/admin">
-        <label className="space-y-1"><span className="block text-xs text-smoke">De</span><input type="date" name="de" defaultValue={from} className="rounded-lg border border-steel bg-coal px-2 py-1.5" /></label>
-        <label className="space-y-1"><span className="block text-xs text-smoke">Até</span><input type="date" name="ate" defaultValue={to} className="rounded-lg border border-steel bg-coal px-2 py-1.5" /></label>
+      <FilterForm action="/admin" label="Filtrar período">
+        <FilterField label="De"><input type="date" name="de" defaultValue={from} className={filterInputCls} /></FilterField>
+        <FilterField label="Até"><input type="date" name="ate" defaultValue={to} className={filterInputCls} /></FilterField>
         {general && (
-          <label className="space-y-1"><span className="block text-xs text-smoke">Profissional</span>
-            <select name="barbeiro" defaultValue={sp.barbeiro ?? ""} className="rounded-lg border border-steel bg-coal px-2 py-1.5">
+          <FilterField label="Profissional" wide>
+            <select name="barbeiro" defaultValue={sp.barbeiro ?? ""} className={filterInputCls}>
               <option value="">Todos</option>{barbers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
-          </label>
+          </FilterField>
         )}
-        <button className="rounded-lg bg-steel px-3 py-1.5">Aplicar</button>
-        <Link href="/admin" className="px-2 py-1.5 text-smoke hover:text-bone">Mês atual</Link>
-      </form>
+        <FilterActions reset="/admin" resetLabel="Mês atual" />
+      </FilterForm>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         <Stat label="Agendamentos hoje" value={s.today.appointments} href="/admin/agenda" />
         <Stat label="Solicitações pendentes" value={s.today.pending_requests} href={staff.can("appointments.manage") ? "/admin/solicitacoes" : undefined} />
         <Stat label="Confirmados (período)" value={s.counts.confirmed} />
@@ -99,7 +99,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="mt-6 grid gap-5 xl:grid-cols-3">
         {s.revenue && (
           <Card className="xl:col-span-2">
-            <div className="mb-3 flex items-baseline justify-between">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 className="font-semibold">Receita confirmada por dia</h2>
               <p className="text-sm text-smoke">Total: <span className="text-bone">{money(s.revenue.period_cents)}</span></p>
             </div>
@@ -124,9 +124,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <ul className="divide-y divide-white/5">
               {appts.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/admin/agendamentos/${a.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-gold-light">
-                    <span className="w-12 font-display text-xl text-gold-light">{fmtTime(a.starts_at)}</span>
-                    <span className="min-w-0 flex-1 truncate">{a.customer?.name} · <span className="text-smoke">{a.service?.name}{general ? ` · ${a.barber?.name}` : ""}</span></span>
+                  <Link href={`/admin/agendamentos/${a.id}`} className="flex min-h-14 items-center gap-3 py-2 text-sm hover:text-gold-light">
+                    <span className="w-12 shrink-0 font-display text-xl text-gold-light">{fmtTime(a.starts_at)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{a.customer?.name}</span>
+                      <span className="block truncate text-xs text-smoke">{a.service?.name}{general ? ` · ${a.barber?.name}` : ""}</span>
+                    </span>
                     <StatusBadge s={a.status} />
                   </Link>
                 </li>
@@ -136,7 +139,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Card>
         <Card>
           <h2 className="mb-3 font-semibold">Desempenho por profissional</h2>
-          <div className="overflow-x-auto">
+          {/* Celular: cards; telas maiores: tabela */}
+          <ul className="space-y-2 sm:hidden">
+            {s.by_barber.map((b) => (
+              <li key={b.barber_id} className="rounded-xl bg-steel/40 p-3 text-sm">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold">{b.name}</span>
+                  {s.revenue && <span className="text-gold-light">{money(b.revenue_cents ?? 0)}</span>}
+                </div>
+                <dl className="mt-2 grid grid-cols-3 gap-2 text-center text-xs text-smoke">
+                  <div><dt>Concluídos</dt><dd className="text-base text-bone">{b.completed}</dd></div>
+                  <div><dt>Confirmados</dt><dd className="text-base text-bone">{b.confirmed}</dd></div>
+                  <div><dt>Faltas</dt><dd className="text-base text-bone">{b.no_show}</dd></div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase tracking-wider text-smoke">
                 <tr><th className="py-2">Profissional</th><th className="text-right">Concluídos</th><th className="text-right">Confirmados</th><th className="text-right">Faltas</th>{s.revenue && <th className="text-right">Receita</th>}</tr>

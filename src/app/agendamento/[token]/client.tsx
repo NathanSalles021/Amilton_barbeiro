@@ -52,9 +52,12 @@ export function ReceiptUpload({ token }: { token: string }) {
   return (
     <ActionForm action={uploadReceiptAction} resetOnSuccess className="space-y-3">
       <input type="hidden" name="token" value={token} />
-      <input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required
-        className="block w-full text-sm text-smoke file:mr-3 file:rounded-lg file:border-0 file:bg-steel file:px-3 file:py-2 file:text-bone" />
-      <SubmitButton size="sm" pendingText="Enviando…">Enviar comprovante</SubmitButton>
+      <label className="block space-y-1.5">
+        <span className="text-xs font-semibold uppercase tracking-wider text-smoke">Comprovante (imagem ou PDF)</span>
+        <input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required
+          className="block w-full min-h-11 text-sm text-smoke file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-steel file:px-4 file:text-bone" />
+      </label>
+      <SubmitButton size="sm" pendingText="Enviando…" className="w-full sm:w-auto">Enviar comprovante</SubmitButton>
     </ActionForm>
   );
 }

@@ -31,8 +31,8 @@ export default async function AgendarPage({ searchParams }: { searchParams: Prom
     <div className="min-h-dvh bg-grain">
       <header className="sticky top-0 z-30 border-b border-white/5 bg-ink/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-3 px-4">
-          <Link href="/" className="rounded-lg p-2 hover:bg-white/5" aria-label="Voltar ao site"><ArrowLeft className="size-5" /></Link>
-          <p className="font-display text-xl tracking-wider"><span className="text-gold-gradient">Agendar</span> · {settings.name}</p>
+          <Link href="/" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/5" aria-label="Voltar ao site"><ArrowLeft className="size-5" /></Link>
+          <p className="min-w-0 truncate font-display text-xl tracking-wider"><span className="text-gold-gradient">Agendar</span> · {settings.name}</p>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-32 pt-6">

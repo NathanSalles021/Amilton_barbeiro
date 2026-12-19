@@ -36,8 +36,8 @@ export function CouponCreateForm({ services }: { services: { id: string; name: s
         <legend className="text-xs font-semibold uppercase tracking-wider text-smoke">Serviços (nenhum marcado = todos)</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {services.map((s) => (
-            <label key={s.id} className="flex items-center gap-2 text-sm text-bone/90">
-              <input type="checkbox" name="service_ids" value={s.id} className="size-4 accent-[#c9a45c]" /> {s.name}
+            <label key={s.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-bone/90 desk:min-h-8">
+              <input type="checkbox" name="service_ids" value={s.id} className="size-5 shrink-0 accent-[#c9a45c] desk:size-4" /> {s.name}
             </label>
           ))}
         </div>

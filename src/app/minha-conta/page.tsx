@@ -56,7 +56,7 @@ export default async function MyAccountPage() {
           <h1 className="font-display text-4xl uppercase">Minha conta</h1>
           <p className="text-sm text-smoke">{user.email}</p>
         </div>
-        <form action={customerSignOut}><button className="text-sm text-smoke hover:text-bone">Sair</button></form>
+        <form action={customerSignOut}><button className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-smoke hover:bg-white/5 hover:text-bone">Sair</button></form>
       </div>
       <ButtonLink href="/agendar" className="mb-6">Novo agendamento</ButtonLink>
       {appts.length === 0 ? (

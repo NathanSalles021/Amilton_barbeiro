@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { money } from "@/lib/format";
 
 const GOLD = "#c9a45c";
-const AXIS = { fontSize: 11, fill: "#8c8d93" };
+const AXIS = { fontSize: 12, fill: "#8c8d93" };
 
 function Tip({ active, payload, label, fmt }: { active?: boolean; payload?: { value: number }[]; label?: string; fmt: (v: number) => string }) {
   if (!active || !payload?.length) return null;
@@ -18,12 +18,12 @@ function Tip({ active, payload, label, fmt }: { active?: boolean; payload?: { va
 /** Receita diária (somente pagamentos confirmados). Série única: sem legenda. */
 export function RevenueChart({ data }: { data: { label: string; cents: number }[] }) {
   return (
-    <div className="h-64" role="img" aria-label="Receita confirmada por dia">
+    <div className="h-56 sm:h-64" role="img" aria-label="Receita confirmada por dia">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="#ffffff10" />
-          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} tickFormatter={(v) => money(v).replace(",00", "")} />
+          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={14} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={58} tickFormatter={(v) => money(v).replace(",00", "")} />
           <Tooltip cursor={{ fill: "#ffffff08" }} content={<Tip fmt={money} />} />
           <Bar dataKey="cents" fill={GOLD} radius={[4, 4, 0, 0]} maxBarSize={28} />
         </BarChart>
@@ -39,9 +39,9 @@ export function TopServicesChart({ data }: { data: { name: string; count: number
       <ResponsiveContainer>
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 24, left: 0, bottom: 0 }}>
           <XAxis type="number" hide allowDecimals={false} />
-          <YAxis type="category" dataKey="name" tick={{ ...AXIS, fill: "#f4f1ea" }} width={140} tickLine={false} axisLine={false} />
+          <YAxis type="category" dataKey="name" tick={{ ...AXIS, fill: "#f4f1ea" }} width={118} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "#ffffff08" }} content={<Tip fmt={(v) => `${v} agendamento${v === 1 ? "" : "s"}`} />} />
-          <Bar dataKey="count" fill={GOLD} radius={[0, 4, 4, 0]} maxBarSize={20} label={{ position: "right", fill: "#f4f1ea", fontSize: 11 }} />
+          <Bar dataKey="count" fill={GOLD} radius={[0, 4, 4, 0]} maxBarSize={20} label={{ position: "right", fill: "#f4f1ea", fontSize: 12 }} />
         </BarChart>
       </ResponsiveContainer>
     </div>

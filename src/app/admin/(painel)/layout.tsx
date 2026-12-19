@@ -36,7 +36,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh bg-ink">
       <Sidebar items={items} userName={staff.name} roleLabel={ROLE_LABEL[staff.role]} signOut={signOut} />
-      <main className="px-4 py-6 lg:ml-64 lg:px-8 lg:py-8">{children}</main>
+      {/* pb: espaço para a navegação inferior fixa do celular */}
+      <main className="mx-auto min-w-0 max-w-[90rem] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:ml-64 lg:px-8 lg:py-8">{children}</main>
       <Toaster />
     </div>
   );
