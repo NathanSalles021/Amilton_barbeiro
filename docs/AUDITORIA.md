@@ -11,7 +11,7 @@ Branch `hostinger-seguranca-layout`, ambiente de testes. Os resultados abaixo v�
 | Agendamento | Funciona do pedido à aprovação ou recusa, no computador e no celular. Uma condição de corrida foi corrigida. |
 | Responsividade | 280 verificações (28 páginas × 10 telas), nenhum problema grave. |
 | Segurança | Sem segredo exposto, ações administrativas verificadas no servidor e painel bloqueado em produção. Uma falha de XSS foi corrigida. |
-| Desempenho | Imagens agora responsivas. Migration de índices preparada, aguardando autorização. |
+| Desempenho | Imagens agora responsivas. Índices e políticas RLS otimizados no banco. |
 
 ## Problemas encontrados
 
@@ -31,7 +31,7 @@ Nenhum encontrado.
 | M1 | Testes do banco exigiam PostgreSQL 16 instalado e não cobriam as migrations 0800–1000 | `supabase/tests/run_tests.sh` | **Corrigido**: `npm run test:regras` (PGlite, 111 verificações, todas as migrations). O script antigo continua para os testes de concorrência real. |
 | M2 | Site público sem tela de erro nem de carregamento | `src/app` | **Corrigido**: `error.tsx` em português e telas de carregamento em `/agendar` e `/agendamento/[token]` |
 | M3 | Fotos baixadas em tamanho cheio no celular (pesa no LCP) | `src/app/page.tsx`, `gallery.tsx` | **Corrigido**: componente `Photo` (`next/image`) com tamanhos por tela em AVIF/WebP. Topo com prioridade de carregamento. |
-| M4 | 18 chaves estrangeiras sem índice; 2 políticas RLS reavaliando `auth.uid()` a cada linha | banco | **Migration pronta** (`20261221001100_performance_indexes`), testada localmente, **não aplicada** no remoto |
+| M4 | 18 chaves estrangeiras sem índice; 2 políticas RLS reavaliando `auth.uid()` a cada linha | banco | **Corrigido**: migration `20261221001100_performance_indexes` aplicada no Supabase em 20/12/2026 (avisos de índice: 18 → 9, restando só colunas de autoria; avisos de RLS por linha: 2 → 0) |
 | M5 | Proteção contra senhas vazadas desligada no Supabase Auth | painel do Supabase | Pendente: ativar em *Authentication › Settings* quando o login definitivo existir |
 | M6 | `src/lib/database.types.ts` desatualizado e sem uso | `src/lib` | Pendente: regenerar ao adotar o cliente tipado (`createClient<Database>`) |
 | M7 | Limite de tentativas guardado na memória do processo | `src/lib/security/rate-limit.ts` | Conhecido e documentado: funciona com uma instância (padrão da Hostinger) |
@@ -77,8 +77,7 @@ Nenhum encontrado.
 
 ## Próxima etapa recomendada
 
-1. Autorizar a migration `20261221001100_performance_indexes` (só índices e políticas equivalentes).
-2. Publicar na Hostinger, testar um agendamento real e aplicar a `0900`.
-3. Implementar o login definitivo do proprietário (fase 2, já preparada no banco).
-4. Adotar o cliente tipado do Supabase (`Database`) para pegar erros de coluna na compilação.
-5. Cadastrar os dados reais pelo painel: expedientes, endereço, WhatsApp, PIX, fotos e textos.
+1. Publicar na Hostinger, testar um agendamento real e aplicar a `0900`.
+2. Implementar o login definitivo do proprietário (fase 2, já preparada no banco).
+3. Adotar o cliente tipado do Supabase (`Database`) para pegar erros de coluna na compilação.
+4. Cadastrar os dados reais pelo painel: expedientes, endereço, WhatsApp, PIX, fotos e textos.

@@ -421,7 +421,7 @@ erDiagram
 | `20261220001000_cms_site` | Campos de personalização do site, descrição na galeria, preparação da fase 2 (`owner_enrollment`, `profiles.cpf_hmac`). Só adições, nada é apagado |
 | `20261221001100_performance_indexes` | Índices nas chaves estrangeiras e políticas RLS equivalentes mais rápidas (recomendações do Supabase). Sem alteração de dados |
 
-**Situação do projeto Supabase `prurzhavleemvgwhppcl`:** 0100 a 0800 e 1000 aplicadas; **0900 pendente** (aplicar após o deploy); **1100 pendente** (aguardando autorização). Ainda não há usuário da equipe cadastrado (veja [primeiro acesso](#primeiro-acesso-do-proprietário)).
+**Situação do projeto Supabase `prurzhavleemvgwhppcl`:** 0100 a 0800 e 1000 aplicadas; **0900 pendente** (aplicar após o deploy); 1100 aplicada em 20/12/2026. Ainda não há usuário da equipe cadastrado (veja [primeiro acesso](#primeiro-acesso-do-proprietário)).
 
 ### Dados reais já carregados (`supabase/seed.sql`)
 
