@@ -419,8 +419,9 @@ erDiagram
 | `20261219000800_security_hardening` | Reforços de segurança (compatível com a versão anterior) |
 | `20261219000900_lock_public_booking_rpc` | Pedidos só pelo servidor. ⚠️ **Aplicar depois do deploy** desta versão |
 | `20261220001000_cms_site` | Campos de personalização do site, descrição na galeria, preparação da fase 2 (`owner_enrollment`, `profiles.cpf_hmac`). Só adições, nada é apagado |
+| `20261221001100_performance_indexes` | Índices nas chaves estrangeiras e políticas RLS equivalentes mais rápidas (recomendações do Supabase). Sem alteração de dados |
 
-**Situação do projeto Supabase `prurzhavleemvgwhppcl`:** 0100 a 0800 e 1000 aplicadas; **0900 pendente** (aplicar após o deploy). Ainda não há usuário da equipe cadastrado (veja [primeiro acesso](#primeiro-acesso-do-proprietário)).
+**Situação do projeto Supabase `prurzhavleemvgwhppcl`:** 0100 a 0800 e 1000 aplicadas; **0900 pendente** (aplicar após o deploy); **1100 pendente** (aguardando autorização). Ainda não há usuário da equipe cadastrado (veja [primeiro acesso](#primeiro-acesso-do-proprietário)).
 
 ### Dados reais já carregados (`supabase/seed.sql`)
 
@@ -554,13 +555,22 @@ Detalhes em [HOSTINGER.md, seção 6](HOSTINGER.md#6-segurança).
 
 ## ✅ Testes e qualidade
 
-### Regras do banco (PostgreSQL 16)
+### Regras do banco, sem instalar nada (PGlite)
+
+```bash
+npm run test:regras     # 111 verificações, com TODAS as migrations atuais
+npm run verificar       # tipos + lint + regras do banco
+```
+
+Cobre: pedido pendente, conflitos (inclusive a restrição `EXCLUDE` forçada), duração e intervalo, expediente, férias e feriados, fuso de Brasília, revalidação ao aprovar, pagamento separado do agendamento, preço histórico, cadastros que não podem ser apagados com histórico, permissões por papel, bloqueio da API pública (0900), proteções do CMS (1000), cupons e área do cliente.
+
+### Concorrência real (PostgreSQL 16)
 
 ```bash
 PGHOST=/caminho/do/socket PGPORT=5432 supabase/tests/run_tests.sh
 ```
 
-66 verificações, incluindo:
+66 verificações com duas conexões simultâneas, incluindo:
 - dois clientes no mesmo horário, em sequência e ao mesmo tempo;
 - dois administradores aprovando horários conflitantes ao mesmo tempo;
 - barbeiro tentando ver a agenda de outro;

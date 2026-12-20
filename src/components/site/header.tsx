@@ -27,7 +27,7 @@ export function SiteHeader({ name, logoUrl, links, whatsapp }: {
   }, [open]);
 
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-40 transition-all", scrolled && !open ? "border-b border-white/5 bg-ink/90 backdrop-blur" : "bg-transparent")}>
+    <header className={cn("fixed inset-x-0 z-40 transition-all", scrolled ? "top-0" : "top-[var(--demo-bar,0px)]", scrolled && !open ? "border-b border-white/5 bg-ink/90 backdrop-blur" : "bg-transparent")}>
       <div className="relative z-10 mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link href="/" className="flex min-h-11 items-center gap-3" aria-label={name} onClick={() => setOpen(false)}>
           {logoUrl

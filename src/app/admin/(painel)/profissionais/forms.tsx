@@ -87,7 +87,7 @@ export function OverridesForm({ id, items }: { id: string; items: { id: string; 
           {items.map((o) => (
             <li key={o.id} className="flex items-center justify-between rounded-lg bg-coal px-3 py-2">
               <span>{o.date.split("-").reverse().join("/")} · {o.start_time.slice(0, 5)}–{o.end_time.slice(0, 5)} {o.note && <span className="text-smoke">· {o.note}</span>}</span>
-              <ActionForm action={deleteOverrideAction} confirm="Remover este horário excepcional?">
+              <ActionForm action={deleteOverrideAction} confirm="Remover este horário excepcional?" confirmLabel="Remover">
                 <input type="hidden" name="override_id" value={o.id} />
                 <button className="text-xs text-red-300 hover:underline">Remover</button>
               </ActionForm>
@@ -120,7 +120,7 @@ export function BlocksForm({ barberId, items, barbers }: {
           {items.map((b) => (
             <li key={b.id} className="flex items-center justify-between gap-3 rounded-lg bg-coal px-3 py-2">
               <span><strong>{BLOCK_LABEL[b.kind]}</strong>{b.barber_name !== undefined && ` · ${b.barber_name ?? "Toda a barbearia"}`} · {fmtDateTime(b.starts_at)} → {fmtDateTime(b.ends_at)}{b.reason && <span className="text-smoke"> · {b.reason}</span>}</span>
-              <ActionForm action={deleteBlockAction} confirm="Remover este bloqueio?">
+              <ActionForm action={deleteBlockAction} confirm="Remover este bloqueio?" confirmLabel="Remover">
                 <input type="hidden" name="block_id" value={b.id} />
                 <button className="text-xs text-red-300 hover:underline">Remover</button>
               </ActionForm>

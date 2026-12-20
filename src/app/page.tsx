@@ -12,6 +12,7 @@ import { getPublicData } from "@/lib/public-data";
 import { mediaUrl } from "@/lib/storage";
 import { PAYMENT_METHOD_LABEL, money, waLink } from "@/lib/format";
 import { SetupNotice } from "@/components/site/setup-notice";
+import { Photo } from "@/components/ui/photo";
 import type { HomeSection } from "@/lib/types";
 
 export const revalidate = 60;
@@ -112,15 +113,14 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <SiteHeader name={s.name} logoUrl={mediaUrl(s.logo_path)} links={links} whatsapp={wa} />
       <main>
         {/* HERO */}
         <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden px-5 pb-28 pt-28 md:items-center md:pb-24">
           {heroUrl ? (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={heroUrl} alt="" className="absolute inset-0 -z-20 size-full object-cover" fetchPriority="high" />
+              <Photo src={heroUrl} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
               <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/30" />
             </>
           ) : (
@@ -183,8 +183,7 @@ export default async function Home() {
                 <ButtonLink href="/agendar" variant="outline">Agendar uma visita <ArrowRight className="size-4" /></ButtonLink>
               </div>
               {aboutUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={aboutUrl} alt={`Ambiente da ${s.name}`} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover" />
+                <Photo src={aboutUrl} alt={`Ambiente da ${s.name}`} width={800} height={1000} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/5] h-auto w-full rounded-2xl object-cover" />
               )}
             </div>
           </Section>
@@ -200,8 +199,7 @@ export default async function Home() {
                   <article key={b.id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/5 bg-graphite">
                     <div className="relative aspect-[4/5] bg-steel">
                       {photo
-                        // eslint-disable-next-line @next/next/no-img-element
-                        ? <img src={photo} alt={b.name} loading="lazy" className="size-full object-cover" />
+                        ? <Photo src={photo} alt={b.name} fill sizes="(min-width: 768px) 33vw, 85vw" className="object-cover" />
                         : <div className="grid size-full place-items-center bg-grain font-display text-8xl text-gold/50">{b.name.slice(0, 1)}</div>}
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-graphite to-transparent p-4 pt-16">
                         <h3 className="font-display text-3xl uppercase tracking-wide">{b.name}</h3>
@@ -222,8 +220,7 @@ export default async function Home() {
                         <ul className="grid grid-cols-3 gap-1.5" aria-label={`Trabalhos de ${b.name}`}>
                           {gallery.filter((g) => g.barber_id === b.id).slice(0, 3).map((g) => (
                             <li key={g.id}>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={mediaUrl(g.image_path)!} alt={g.caption ?? `Trabalho de ${b.name}`} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+                              <Photo src={mediaUrl(g.image_path)!} alt={g.caption ?? `Trabalho de ${b.name}`} width={240} height={240} sizes="(min-width: 768px) 10vw, 28vw" className="aspect-square h-auto w-full rounded-lg object-cover" />
                             </li>
                           ))}
                         </ul>
@@ -248,8 +245,7 @@ export default async function Home() {
                   <li key={sv.id} className="border-b border-white/5">
                     <a href={`/agendar?servico=${sv.id}`} className="group flex items-center gap-4 py-5">
                       {img && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img} alt="" loading="lazy" className="size-16 shrink-0 rounded-xl object-cover" />
+                        <Photo src={img} alt="" width={64} height={64} className="size-16 shrink-0 rounded-xl object-cover" />
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-3">
@@ -340,8 +336,7 @@ export default async function Home() {
         {show("chamada") && <section className="relative isolate overflow-hidden bg-grain px-5 py-24 text-center">
           {ctaBg ? (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ctaBg} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" />
+              <Photo src={ctaBg} alt="" fill sizes="100vw" className="-z-20 object-cover" />
               <div className="absolute inset-0 -z-10 bg-ink/80" />
             </>
           ) : <div className="absolute inset-0 -z-10 barber-stripes opacity-30" />}

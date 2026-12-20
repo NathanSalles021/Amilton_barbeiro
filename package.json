@@ -11,7 +11,9 @@
     "demo:reset": "node scripts/demo.mjs --reset",
     "demo:prod": "node scripts/demo.mjs --prod",
     "pacote:hostinger": "git archive --format=zip -o hostinger-deploy.zip HEAD",
-    "audit:responsivo": "node scripts/responsive-audit.mjs"
+    "audit:responsivo": "node scripts/responsive-audit.mjs",
+    "test:regras": "node scripts/test-regras.mjs",
+    "verificar": "tsc --noEmit && eslint src scripts && node scripts/test-regras.mjs"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

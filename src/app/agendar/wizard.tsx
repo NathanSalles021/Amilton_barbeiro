@@ -81,8 +81,11 @@ export function BookingWizard(props: {
   useEffect(() => {
     if (step !== 2 || !serviceId) return;
     setSlots(null); setSlotError(null);
+    // Troca rápida de dia/profissional: a resposta de uma consulta antiga não pode sobrescrever a atual
+    let stale = false;
     startSlots(async () => {
       const r = await fetchSlots(serviceId, date, barberId);
+      if (stale) return;
       if (r.ok) {
         const list = r.data ?? [];
         setSlots(list);
@@ -90,6 +93,7 @@ export function BookingWizard(props: {
         setSlot((cur) => (cur && list.some((s) => s.starts_at === cur.starts_at && (!barberId || s.barber_id === cur.barber_id)) ? cur : null));
       } else setSlotError(r.error);
     });
+    return () => { stale = true; };
   }, [step, serviceId, barberId, date]);
 
   // Para "qualquer profissional", um horário aparece uma vez (o servidor escolhe quem atende)

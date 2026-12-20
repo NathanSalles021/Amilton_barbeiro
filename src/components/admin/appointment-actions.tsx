@@ -48,7 +48,7 @@ export function AppointmentActions({
             <SubmitButton pendingText="Aprovando…" className="w-full sm:w-auto">Aprovar</SubmitButton>
           </ActionForm>
           <Panel title="Recusar">
-            <ActionForm action={rejectAction} confirm="Recusar esta solicitação?" className="space-y-3">
+            <ActionForm action={rejectAction} confirm="Recusar esta solicitação? O cliente será avisado." confirmLabel="Recusar" className="space-y-3">
               <input type="hidden" name="id" value={id} />
               <Field label="Motivo (opcional, enviado ao cliente)"><Textarea name="reason" maxLength={300} /></Field>
               <SubmitButton variant="danger" pendingText="Recusando…">Recusar solicitação</SubmitButton>
@@ -77,7 +77,7 @@ export function AppointmentActions({
           </Panel>
           {status === "confirmed" && (
             <Panel title="Cancelar agendamento">
-              <ActionForm action={cancelAction} confirm="Cancelar este agendamento? O cliente será avisado." className="space-y-3">
+              <ActionForm action={cancelAction} confirm="Cancelar este agendamento? O cliente será avisado." confirmLabel="Cancelar agendamento" className="space-y-3">
                 <input type="hidden" name="id" value={id} />
                 <Field label="Motivo (opcional)"><Textarea name="reason" maxLength={300} /></Field>
                 <SubmitButton variant="danger">Cancelar agendamento</SubmitButton>
@@ -95,7 +95,7 @@ export function AppointmentActions({
             </ActionForm>
           )}
           {status !== "no_show" && (
-            <ActionForm action={outcomeAction} confirm="Marcar que o cliente não compareceu?">
+            <ActionForm action={outcomeAction} confirm="Marcar que o cliente não compareceu?" confirmLabel="Marcar falta">
               <input type="hidden" name="id" value={id} /><input type="hidden" name="status" value="no_show" />
               <SubmitButton variant="subtle" size="sm">Não compareceu</SubmitButton>
             </ActionForm>

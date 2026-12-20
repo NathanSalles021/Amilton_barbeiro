@@ -49,6 +49,13 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   // Não expõe "X-Powered-By: Next.js"
   poweredByHeader: false,
+  // Fotos do site em tamanhos por tela. Os arquivos do Storage têm nome único (UUID) e nunca mudam,
+  // então a versão otimizada pode ficar 30 dias em cache.
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    remotePatterns: supabase ? [{ protocol: "https", hostname: new URL(supabase).hostname, pathname: "/storage/v1/object/public/**" }] : [],
+  },
   experimental: {
     // Uploads por server action: comprovante (até 5 MB) e fotos/galeria do painel (até 8 MB cada).
     // O padrão do Next.js (1 MB) recusaria esses arquivos.

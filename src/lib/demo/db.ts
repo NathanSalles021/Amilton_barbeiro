@@ -15,6 +15,7 @@ const MIGRATIONS = [
   "20261213000100_schema", "20261213000200_functions", "20261213000300_rls",
   "20261213000500_admin_helpers", "20261213000600_coupons_customer_access", "20261213000700_function_search_path",
   "20261219000800_security_hardening", "20261219000900_lock_public_booking_rpc", "20261220001000_cms_site",
+  "20261221001100_performance_indexes",
 ];
 
 // Ambiente mínimo do Supabase: papéis, auth.users (com senha) e auth.uid()

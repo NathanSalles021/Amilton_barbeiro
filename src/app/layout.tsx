@@ -20,9 +20,10 @@ export const viewport: Viewport = { themeColor: "#0a0a0b", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
-      <body className="min-h-dvh">
+      <body className="min-h-dvh" style={isDemoMode() ? ({ "--demo-bar": "1.5rem" } as React.CSSProperties) : undefined}>
         {isDemoMode() && (
-          <div className="fixed bottom-24 left-3 z-[60] md:bottom-3 rounded-full bg-amber-500/90 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-ink shadow-lg print:hidden">
+          // Faixa no topo, dentro do fluxo da página: avisa sem cobrir botões e textos (barra fixa do celular, revisão do pedido)
+          <div role="note" className="h-6 truncate bg-amber-500 px-3 py-1 text-center text-xs leading-4 font-semibold uppercase tracking-wider text-ink print:hidden">
             Modo demonstração · dados fictícios
           </div>
         )}

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Carousel } from "./carousel";
+import { Photo } from "@/components/ui/photo";
 
 export function Gallery({ images }: { images: { id: string; url: string; caption: string | null; description?: string | null }[] }) {
   const [i, setI] = useState<number | null>(null);
@@ -26,9 +27,8 @@ export function Gallery({ images }: { images: { id: string; url: string; caption
           <button key={img.id} type="button" onClick={() => setI(idx)}
             className="group relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-graphite focus-visible:outline-2 focus-visible:outline-gold"
             aria-label={`Ampliar foto${img.caption ? `: ${img.caption}` : ""}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img.url} alt={img.caption ?? "Trabalho da Barbearia dos Mano"} loading="lazy"
-              className="size-full object-cover transition duration-500 group-hover:scale-105" />
+            <Photo src={img.url} alt={img.caption ?? "Trabalho da Barbearia dos Mano"} fill sizes="(min-width: 768px) 25vw, (min-width: 640px) 44vw, 72vw"
+              className="object-cover transition duration-500 group-hover:scale-105" />
             {img.caption && (
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-3 pt-10 text-left text-xs uppercase tracking-widest text-bone/90">
                 {img.caption}
