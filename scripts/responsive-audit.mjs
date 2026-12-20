@@ -31,7 +31,7 @@ const ADMIN = [
   "/admin", "/admin/solicitacoes", "/admin/agenda", "/admin/agenda?view=week", "/admin/agenda?view=month",
   "/admin/agendamentos/novo", "/admin/clientes", "/admin/profissionais", "/admin/servicos", "/admin/bloqueios",
   "/admin/financeiro", "/admin/cupons", "/admin/conteudo", "/admin/notificacoes", "/admin/equipe",
-  "/admin/configuracoes", "/admin/auditoria",
+  "/admin/configuracoes", "/admin/site", "/admin/auditoria",
 ];
 // Páginas de detalhe: descobertas a partir de links das listas
 const DISCOVER = [
@@ -115,9 +115,9 @@ const PROBE = String.raw`(() => {
   }
 
   const small = [], cut = [];
-  for (const el of document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], label:has(input[type=checkbox]), label:has(input[type=radio])")) {
+  for (const el of document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], label:has(input[type=checkbox]), label:has(input[type=radio]), label:has(input.sr-only)")) {
     if (!visible(el)) continue;
-    if (el.matches("input[type=checkbox], input[type=radio]") && el.closest("label")) continue; // a área de toque é o label
+    if (el.matches("input[type=checkbox], input[type=radio], input.sr-only") && el.closest("label")) continue; // a área de toque é o label
     const r = el.getBoundingClientRect();
     if (r.right <= 0 || r.left >= vw) continue; // fora da tela (menu recolhido, slides seguintes)
     // Links dentro de texto corrido são exceção aceita (WCAG 2.5.8)

@@ -6,10 +6,12 @@ import { env } from "@/lib/env";
 import { checkLimit } from "@/lib/security/rate-limit";
 import { TURNSTILE_FIELD, verifyTurnstile } from "@/lib/security/turnstile";
 import type { ActionResult } from "@/lib/types";
+import { adminAccessMode } from "@/lib/security/admin-access";
 
 export async function signIn(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const parsed = z.object({ email: z.string().email().max(254), password: z.string().min(6).max(200) })
     .safeParse({ email: fd.get("email"), password: fd.get("password") });
+  if (adminAccessMode() === "locked") return { ok: false, error: "O painel está bloqueado neste ambiente." };
   if (!parsed.success) return { ok: false, error: "Informe e-mail e senha válidos." };
   // Limites contra adivinhação de senha: por e-mail+IP e por IP
   const limited = (await checkLimit("loginIp")) ?? (await checkLimit("login", parsed.data.email));
@@ -32,7 +34,7 @@ export async function signIn(_: ActionResult | null, fd: FormData): Promise<Acti
 export async function signOut() {
   const sb = await createClient();
   await sb.auth.signOut();
-  redirect("/admin/login");
+  redirect(adminAccessMode() === "dev-open" ? "/admin/login?saiu=1" : "/admin/login");
 }
 
 export async function requestPasswordReset(_: ActionResult | null, fd: FormData): Promise<ActionResult> {

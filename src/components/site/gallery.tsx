@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Carousel } from "./carousel";
 
-export function Gallery({ images }: { images: { id: string; url: string; caption: string | null }[] }) {
+export function Gallery({ images }: { images: { id: string; url: string; caption: string | null; description?: string | null }[] }) {
   const [i, setI] = useState<number | null>(null);
   const close = useCallback(() => setI(null), []);
   const move = useCallback((d: number) => setI((v) => (v === null ? v : (v + d + images.length) % images.length)), [images.length]);
@@ -44,7 +44,12 @@ export function Gallery({ images }: { images: { id: string; url: string; caption
           <figure className="max-h-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={images[i].url} alt={images[i].caption ?? "Trabalho da Barbearia dos Mano"} className="max-h-[85vh] w-auto rounded-lg object-contain" />
-            {images[i].caption && <figcaption className="mt-3 text-center text-sm text-smoke">{images[i].caption}</figcaption>}
+            {(images[i].caption || images[i].description) && (
+              <figcaption className="mt-3 max-w-xl text-center text-sm text-smoke">
+                {images[i].caption && <span className="block font-semibold text-bone">{images[i].caption}</span>}
+                {images[i].description && <span className="block">{images[i].description}</span>}
+              </figcaption>
+            )}
           </figure>
           <button className="absolute right-2 rounded-full bg-white/10 p-2 md:right-6" onClick={(e) => { e.stopPropagation(); move(1); }} aria-label="Próxima"><ChevronRight /></button>
         </div>

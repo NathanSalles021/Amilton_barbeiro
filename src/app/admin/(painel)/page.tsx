@@ -6,8 +6,10 @@ import { Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { FilterActions, FilterField, FilterForm, filterInputCls } from "@/components/admin/filters";
 import { StatusBadge } from "@/components/admin/status";
 import { RevenueChart, TopServicesChart } from "@/components/admin/charts";
-import { PAYMENT_METHOD_LABEL, addDaysKey, fmtTime, localDateKey, localToIso, money } from "@/lib/format";
+import { PAYMENT_METHOD_LABEL, addDaysKey, fmtDateTime, fmtTime, localDateKey, localToIso, money } from "@/lib/format";
 import type { PaymentMethod } from "@/lib/types";
+import { AUDIT_ACTION, AUDIT_ENTITY } from "@/lib/admin/audit-labels";
+import { CalendarDays, ClipboardCheck, Image as ImageIcon, Paintbrush, Scissors, Store, UserRound } from "lucide-react";
 
 export const metadata = { title: "Dashboard" };
 
@@ -65,6 +67,28 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }
   const appts = (todayList.data ?? []).map(normalizeAppt);
 
+  // Visão geral do cadastro (dados reais do banco) e atividades recentes (só o proprietário lê o histórico)
+  const owner = staff.role === "owner";
+  const [svcRows, barberRows, galleryCount, recent, people] = general ? await Promise.all([
+    sb.from("services").select("active"),
+    sb.from("barbers").select("active"),
+    sb.from("gallery_images").select("id", { count: "exact", head: true }).eq("published", true),
+    owner ? sb.from("audit_log").select("id, created_at, actor_id, action, entity, entity_id").order("created_at", { ascending: false }).limit(8) : Promise.resolve({ data: [] }),
+    owner ? sb.from("profiles").select("id, full_name") : Promise.resolve({ data: [] }),
+  ]) : [null, null, null, null, null];
+  const who = new Map(((people?.data ?? []) as { id: string; full_name: string }[]).map((p) => [p.id, p.full_name]));
+  const cnt = (r: { data: { active: boolean }[] | null } | null) => ({ on: (r?.data ?? []).filter((x) => x.active).length, all: r?.data?.length ?? 0 });
+  const svcCount = cnt(svcRows), barberCount = cnt(barberRows);
+  const shortcuts = [
+    staff.can("appointments.manage") && { href: "/admin/solicitacoes", label: "Aprovar pedidos", icon: ClipboardCheck },
+    { href: "/admin/agenda", label: "Agenda", icon: CalendarDays },
+    staff.can("content.manage") && { href: "/admin/site", label: "Personalizar site", icon: Paintbrush },
+    staff.can("services.manage") && { href: "/admin/servicos", label: "Serviços e preços", icon: Scissors },
+    staff.can("barbers.manage") && { href: "/admin/profissionais", label: "Profissionais", icon: UserRound },
+    staff.can("content.manage") && { href: "/admin/conteudo", label: "Galeria", icon: ImageIcon },
+    staff.can("settings.manage") && { href: "/admin/configuracoes", label: "Informações", icon: Store },
+  ].filter(Boolean) as { href: string; label: string; icon: typeof Store }[];
+
   return (
     <>
       <PageHeader title={general ? "Dashboard" : `Olá, ${staff.name.split(" ")[0]}`} description="Números do período selecionado. Receita considera apenas pagamentos confirmados." />
@@ -83,13 +107,28 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <FilterActions reset="/admin" resetLabel="Mês atual" />
       </FilterForm>
 
+      {general && (
+        <nav aria-label="Atalhos" className="mb-5 grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
+          {shortcuts.map((a) => (
+            <Link key={a.href} href={a.href} className="flex min-h-14 items-center gap-3 rounded-xl border border-white/5 bg-graphite/70 px-3 text-sm font-medium transition hover:border-gold/40 hover:text-gold-light">
+              <a.icon className="size-5 shrink-0 text-gold" aria-hidden /> <span className="leading-tight">{a.label}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+        {general && <>
+          <Stat label="Profissionais ativos" value={barberCount.on} hint={`de ${barberCount.all} cadastrados`} href="/admin/profissionais" />
+          <Stat label="Serviços ativos" value={svcCount.on} hint={`de ${svcCount.all} cadastrados`} href="/admin/servicos" />
+        </>}
         <Stat label="Agendamentos hoje" value={s.today.appointments} href="/admin/agenda" />
         <Stat label="Solicitações pendentes" value={s.today.pending_requests} href={staff.can("appointments.manage") ? "/admin/solicitacoes" : undefined} />
         <Stat label="Confirmados (período)" value={s.counts.confirmed} />
         <Stat label="Concluídos (período)" value={s.counts.completed} />
         <Stat label="Cancelamentos" value={s.counts.cancelled} hint={`${s.counts.rejected} recusados · ${s.counts.no_show} faltas`} />
         <Stat label={general ? "Clientes cadastrados" : "Meus clientes"} value={s.customers_total} />
+        {general && <Stat label="Fotos publicadas" value={galleryCount?.count ?? 0} href="/admin/conteudo" />}
         {s.revenue && <>
           <Stat label="Faturamento hoje" value={money(s.revenue.today_cents)} />
           <Stat label="Faturamento do mês" value={money(s.revenue.month_cents)} hint={`A receber (pendente): ${money(s.revenue.pending_cents)}`} />
@@ -137,6 +176,24 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </ul>
           )}
         </Card>
+        {owner && (
+          <Card className="xl:order-last xl:col-span-2">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 className="font-semibold">Atividades recentes</h2>
+              <Link href="/admin/auditoria" className="inline-flex min-h-11 items-center text-sm text-gold-light underline desk:min-h-0">Ver tudo</Link>
+            </div>
+            {!recent?.data?.length ? <p className="text-sm text-smoke">Nenhuma alteração registrada ainda.</p> : (
+              <ul className="divide-y divide-white/5 text-sm">
+                {(recent.data as { id: number; created_at: string; actor_id: string | null; action: string; entity: string; entity_id: string | null }[]).map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-baseline gap-x-2 py-2.5">
+                    <span className="text-xs text-smoke">{fmtDateTime(r.created_at)}</span>
+                    <span><strong>{r.actor_id ? (who.get(r.actor_id) ?? "Usuário") : "Cliente / sistema"}</strong> {AUDIT_ACTION[r.action] ?? r.action} <strong>{AUDIT_ENTITY[r.entity] ?? r.entity}</strong></span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        )}
         <Card>
           <h2 className="mb-3 font-semibold">Desempenho por profissional</h2>
           {/* Celular: cards; telas maiores: tabela */}

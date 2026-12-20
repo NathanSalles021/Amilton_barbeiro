@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEMO_SESSION_COOKIE, isDemoMode } from "@/lib/demo/mode";
 
 const AUTH_PATHS = ["/admin", "/minha-conta", "/agendar"];
+// Rotas do /admin que não exigem sessão: o login e o acesso de desenvolvimento (que responde 404 fora do dev)
+const isOpenAdminPath = (p: string) => p.startsWith("/admin/login") || p === "/admin/acesso-dev";
 
 /** HTTPS obrigatório em produção: o proxy da hospedagem informa o protocolo original em X-Forwarded-Proto. */
 function forceHttps(request: NextRequest): NextResponse | null {
@@ -30,7 +32,7 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (isDemoMode()) {
     // Demonstração: a sessão é um cookie assinado, conferido no servidor (requireStaff)
-    if (path.startsWith("/admin") && !path.startsWith("/admin/login") && !request.cookies.get(DEMO_SESSION_COOKIE)?.value) {
+    if (path.startsWith("/admin") && !isOpenAdminPath(path) && !request.cookies.get(DEMO_SESSION_COOKIE)?.value) {
       const login = request.nextUrl.clone();
       login.pathname = "/admin/login";
       login.searchParams.set("next", path);
@@ -52,7 +54,7 @@ export async function middleware(request: NextRequest) {
   });
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (path.startsWith("/admin") && !path.startsWith("/admin/login") && !user) {
+  if (path.startsWith("/admin") && !isOpenAdminPath(path) && !user) {
     const login = request.nextUrl.clone();
     login.pathname = "/admin/login";
     login.searchParams.set("next", path);

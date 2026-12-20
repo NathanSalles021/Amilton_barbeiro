@@ -12,11 +12,13 @@ type Action = (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>
  * e confirmação opcional para ações importantes.
  */
 export function ActionForm({
-  action, children, confirm, className, resetOnSuccess, onSuccess,
+  action, children, confirm, confirmLabel = "Confirmar", className, resetOnSuccess, onSuccess, showStatus = true,
 }: {
-  action: Action; children: React.ReactNode; confirm?: string; className?: string;
-  resetOnSuccess?: boolean; onSuccess?: () => void;
+  action: Action; children: React.ReactNode; confirm?: string; confirmLabel?: string; className?: string;
+  resetOnSuccess?: boolean; onSuccess?: () => void; showStatus?: boolean;
 }) {
+  const confirmed = useRef(false);
+  const [asking, setAsking] = useState<{ submitter: HTMLElement | null } | null>(null);
   // Toast global: continua visível mesmo se o formulário sumir após a revalidação
   const [state, formAction] = useActionState(async (prev: ActionResult | null, fd: FormData) => {
     const r = await action(prev, fd);
@@ -37,10 +39,24 @@ export function ActionForm({
       ref={ref}
       action={formAction}
       className={className}
-      onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}
+      onSubmit={(e) => {
+        if (!confirm || confirmed.current) { confirmed.current = false; return; }
+        e.preventDefault();
+        setAsking({ submitter: (e.nativeEvent as SubmitEvent).submitter ?? null });
+      }}
     >
       {children}
-      {state && (
+      {asking && (
+        <ConfirmDialog message={confirm!} confirmLabel={confirmLabel}
+          onCancel={() => setAsking(null)}
+          onConfirm={() => {
+            const submitter = asking.submitter;
+            setAsking(null);
+            confirmed.current = true;
+            ref.current?.requestSubmit(submitter instanceof HTMLButtonElement ? submitter : undefined);
+          }} />
+      )}
+      {showStatus && state && (
         <p role="status" aria-live="polite"
            className={cn("mt-3 rounded-lg px-3 py-2 text-sm", state.ok ? "bg-emerald-500/10 text-emerald-300" : "bg-red-500/10 text-red-300")}>
           {state.ok ? (state.message ?? "Salvo com sucesso.") : state.error}
@@ -75,5 +91,27 @@ export function Toaster() {
           t.ok ? "bg-emerald-950/90 text-emerald-200 ring-emerald-500/30" : "bg-red-950/90 text-red-200 ring-red-500/30")}>{t.text}</div>
       ))}
     </div>
+  );
+}
+
+/** Confirmação antes de ações importantes (excluir, desativar…): janela própria, acessível e responsiva. */
+export function ConfirmDialog({ message, confirmLabel = "Confirmar", onConfirm, onCancel }: {
+  message: string; confirmLabel?: string; onConfirm: () => void; onCancel: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal(); }, []);
+  const danger = /exclu|remov|desativ|recus|cancel/i.test(message + confirmLabel);
+  return (
+    <dialog ref={ref} onCancel={(e) => { e.preventDefault(); onCancel(); }} aria-labelledby="confirm-title"
+      className="m-0 mt-auto w-full max-w-none rounded-t-2xl border border-white/10 bg-graphite p-0 text-bone shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md sm:rounded-2xl">
+      <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
+        <p id="confirm-title" className="font-display text-2xl uppercase tracking-wide">Confirmar ação</p>
+        <p className="mt-2 text-sm leading-relaxed text-bone/85">{message}</p>
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button type="button" variant="subtle" onClick={onCancel} autoFocus>Voltar</Button>
+          <Button type="button" variant={danger ? "danger" : "gold"} onClick={onConfirm}>{confirmLabel}</Button>
+        </div>
+      </div>
+    </dialog>
   );
 }

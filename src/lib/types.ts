@@ -46,7 +46,34 @@ export interface ShopSettings {
   max_pending_per_phone: number;
   customer_cancel_min_hours: number;
   reminder_hours_before: number;
+  // Personalização da página inicial (migração 20261220001000_cms_site)
+  hero_cta_label: string | null;
+  hero_cta_href: string | null;
+  hero_secondary_label: string | null;
+  hero_secondary_href: string | null;
+  cta_title: string | null;
+  cta_text: string | null;
+  cta_background_path: string | null;
+  facebook_url: string | null;
+  tiktok_url: string | null;
+  external_links: { label: string; url: string }[];
+  home_sections: Partial<Record<HomeSection, boolean>>;
 }
+
+/** Seções da página inicial que podem ser ocultadas pelo painel. */
+export const HOME_SECTIONS = {
+  faixa: "Faixa com nomes dos serviços",
+  diferenciais: "Diferenciais",
+  sobre: "Sobre a barbearia",
+  equipe: "Profissionais",
+  servicos: "Serviços e preços",
+  numeros: "Números da barbearia",
+  galeria: "Galeria",
+  avaliacoes: "Avaliações",
+  chamada: "Chamada final para agendar",
+  contato: "Localização e contato",
+} as const;
+export type HomeSection = keyof typeof HOME_SECTIONS;
 
 export interface Barber {
   id: string;

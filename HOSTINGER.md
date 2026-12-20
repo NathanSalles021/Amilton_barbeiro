@@ -33,9 +33,14 @@ O banco, o login e os arquivos continuam no **Supabase** (seção 4.1 do README)
 | `DEMO_MODE` | `0` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` | captcha invisível (opcional, recomendado; seção 6) |
 | `FORCE_HTTPS` | `1` (redireciona http → https) |
+| `ADMIN_PANEL_ENABLED` | `0` enquanto o login definitivo do proprietário não estiver pronto (painel **bloqueado**). `1` libera o login atual por e-mail e senha da equipe |
+| `ADMIN_DEV_ACCESS` | `0`. Não tem efeito em produção, mas não cadastre `1` na hospedagem |
+| `OWNER_CPF_PEPPER` | só na fase 2 (cadastro do proprietário por CPF): texto aleatório de 64+ caracteres, **secreto** |
 | `WHATSAPP_*` | opcional (README, seção 5) |
 
 > **Importante:** as variáveis `NEXT_PUBLIC_*` são gravadas no código durante a compilação (build). Cadastre todas **antes** do primeiro deploy. Se alterar alguma depois, faça um novo deploy.
+
+> **Painel em produção:** por padrão `/admin` mostra "Painel temporariamente bloqueado" e ninguém entra, nem com senha. O acesso sem senha de desenvolvimento (`/admin/acesso-dev`) só existe em `npm run dev` com `ADMIN_DEV_ACCESS=1` e em endereço local/rede interna; em `next build`/`next start` a rota responde 404, seja qual for a variável. A decisão é tomada só no servidor, por variáveis sem `NEXT_PUBLIC_`, então o navegador não consegue liberar o painel.
 
 > Em produção o modo demonstração **não liga sozinho**. Se faltar alguma variável do Supabase, o site exibe um aviso de configuração, sem abrir um painel com senhas de demonstração.
 
@@ -167,3 +172,19 @@ Já vem configurado no código:
 1. Aplicar `supabase/migrations/20261219000800_security_hardening.sql` (compatível com a versão antiga).
 2. Publicar o site com `SUPABASE_SECRET_KEY` cadastrada e testar um agendamento.
 3. Aplicar `supabase/migrations/20261219000900_lock_public_booking_rpc.sql` (SQL Editor do Supabase).
+
+---
+
+## 7. Painel administrativo (CMS) e Storage
+
+- **Migration:** `20261220001000_cms_site.sql` (só adiciona colunas e a tabela `owner_enrollment`, sem apagar nada). Já aplicada no Supabase do projeto em 20/12/2026.
+- **Storage:** bucket público `media` (até 8 MB, JPG/PNG/WEBP/AVIF), com as pastas `logo/`, `home/`, `barbers/`, `services/` e `gallery/`. O servidor confere o tipo pelo conteúdo, aceita até 12 MB no envio, reduz a imagem (lado maior: logo 800 px, topo 2400, profissionais 1400, serviços 1200, galeria 1800), converte para WebP e remove metadados (GPS da câmera etc.). Ao trocar ou excluir uma imagem, o arquivo antigo é apagado.
+- **Conta técnica de desenvolvimento:** o primeiro acesso por `/admin/acesso-dev` cria no Supabase o usuário `acesso-dev@barbeariadosmano.invalid` (proprietário, sem senha, domínio que não recebe e-mail). Fora do modo de desenvolvimento ele é recusado pelo servidor. Antes de liberar o painel em produção, apague-o em *Authentication › Users* (o perfil some junto; o histórico da auditoria fica, sem autor).
+
+### Fase 2: cadastro seguro do proprietário (ainda não ativado)
+
+Já preparado no banco e no código (`src/lib/security/owner-cpf.ts`), sem tela:
+1. Gere `OWNER_CPF_PEPPER` e cadastre-o **só** no servidor.
+2. Autorize o CPF do dono: `OWNER_CPF_PEPPER=... node scripts/autorizar-cpf-proprietario.mjs 000.000.000-00` imprime um `INSERT` com o **HMAC** do CPF (o CPF em si nunca é salvo). Rode esse SQL no SQL Editor.
+3. A futura tela de cadastro valida o CPF no servidor (`checkOwnerEnrollment`): só um CPF previamente autorizado, ainda não usado, e só enquanto não existir outro proprietário. A senha fica com o Supabase Auth (bcrypt); o CPF sozinho nunca serve de login.
+4. Com a tela pronta e testada: `ADMIN_PANEL_ENABLED=1` e novo deploy.

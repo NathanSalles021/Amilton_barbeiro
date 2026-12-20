@@ -1,59 +1,58 @@
 import Link from "next/link";
+import { ChevronRight, Clock } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { listServices } from "@/lib/admin/queries";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { Collapsible } from "@/components/ui/collapsible";
-import { ChevronRight, Clock } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ActiveToggle, OrderButtons } from "@/components/admin/order-buttons";
+import { mediaUrl } from "@/lib/storage";
 import { money } from "@/lib/format";
 import { NewServiceForm } from "./forms";
+import { moveServiceAction, toggleServiceAction } from "./actions";
 
 export const metadata = { title: "Serviços" };
 
 export default async function ServicesPage() {
   await requireStaff("services.manage");
-  const services = await listServices();
+  const sb = await createClient();
+  const [services, { data: links }] = await Promise.all([listServices(), sb.from("barber_services").select("service_id")]);
+  const pros = (id: string) => (links ?? []).filter((l) => l.service_id === id).length;
+  const active = services.filter((s) => s.active).length;
   return (
     <>
-      <PageHeader title="Serviços" description="Preço, duração, intervalo e profissionais de cada serviço." />
+      <PageHeader title="Serviços e preços" description={`${active} de ${services.length} ativos. A ordem abaixo é a mesma do site e do agendamento.`} />
       <Collapsible title="Cadastrar serviço" className="mb-4"><NewServiceForm /></Collapsible>
-      {services.length === 0 ? <EmptyState title="Nenhum serviço cadastrado" /> : (
-        <>
-        {/* Celular: cards */}
-        <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/5 bg-graphite/70 md:hidden">
-          {services.map((s) => (
-            <li key={s.id}>
-              <Link href={`/admin/servicos/${s.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 transition hover:bg-white/[0.03]">
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className="truncate font-medium">{s.name}</span>
-                    {!s.active && <Badge className="bg-zinc-500/15 text-zinc-300 ring-zinc-500/30">Inativo</Badge>}
+      {services.length === 0 ? <EmptyState title="Nenhum serviço cadastrado" text="Cadastre o primeiro serviço acima." /> : (
+        <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/5 bg-graphite/70">
+          {services.map((s, i) => {
+            const img = mediaUrl(s.image_path);
+            const n = pros(s.id);
+            return (
+              <li key={s.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 sm:flex-nowrap sm:px-4 ${s.active ? "" : "bg-black/20"}`}>
+                <Link href={`/admin/servicos/${s.id}`} className="flex min-h-14 min-w-0 flex-1 basis-full items-center gap-3 rounded-lg transition hover:text-gold-light sm:basis-auto">
+                  {img
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={img} alt="" className={`size-12 shrink-0 rounded-lg object-cover ${s.active ? "" : "opacity-50 grayscale"}`} />
+                    : <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-steel font-display text-xl text-gold/70" aria-hidden>{s.name[0]}</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className={`block truncate font-medium ${s.active ? "" : "text-smoke line-through decoration-white/20"}`}>{s.name}</span>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-smoke">
+                      <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden /> {s.duration_minutes} min</span>
+                      <span>· {n ? `${n} profissional(is)` : <span className="text-amber-300">sem profissional</span>}</span>
+                    </span>
                   </span>
-                  <span className="mt-0.5 flex items-center gap-1 text-xs text-smoke"><Clock className="size-3.5" aria-hidden /> {s.duration_minutes} min · intervalo {s.buffer_minutes} min</span>
-                </span>
-                <span className="shrink-0 font-display text-xl text-gold-light">{money(s.price_cents)}</span>
-                <ChevronRight className="size-5 shrink-0 text-smoke" aria-hidden />
-              </Link>
-            </li>
-          ))}
+                  <span className="shrink-0 font-display text-xl text-gold-light">{money(s.price_cents)}</span>
+                  <ChevronRight className="size-5 shrink-0 text-smoke" aria-hidden />
+                </Link>
+                <div className="flex w-full items-center justify-between gap-2 border-t border-white/5 pt-2 sm:w-auto sm:border-0 sm:pt-0">
+                  <ActiveToggle id={s.id} active={s.active} action={toggleServiceAction} label={`o serviço "${s.name}"`} />
+                  <OrderButtons id={s.id} action={moveServiceAction} first={i === 0} last={i === services.length - 1} label={s.name} />
+                </div>
+              </li>
+            );
+          })}
         </ul>
-        <div className="hidden overflow-x-auto rounded-2xl border border-white/5 md:block">
-          <table className="w-full text-sm">
-            <thead className="bg-graphite text-left text-xs uppercase tracking-wider text-smoke">
-              <tr><th className="px-4 py-3">Serviço</th><th className="px-4">Preço</th><th className="px-4">Duração</th><th className="px-4">Intervalo</th><th className="px-4">Status</th></tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {services.map((s) => (
-                <tr key={s.id} className="hover:bg-white/[0.02]">
-                  <td className="px-4 py-3"><Link href={`/admin/servicos/${s.id}`} className="font-medium hover:text-gold-light">{s.name}</Link></td>
-                  <td className="px-4">{money(s.price_cents)}</td><td className="px-4">{s.duration_minutes} min</td><td className="px-4">{s.buffer_minutes} min</td>
-                  <td className="px-4">{s.active ? <Badge className="bg-emerald-500/15 text-emerald-300 ring-emerald-500/30">Ativo</Badge> : <Badge className="bg-zinc-500/15 text-zinc-300 ring-zinc-500/30">Inativo</Badge>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        </>
       )}
     </>
   );

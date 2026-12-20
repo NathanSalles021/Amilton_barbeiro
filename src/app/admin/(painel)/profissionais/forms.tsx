@@ -1,6 +1,7 @@
 "use client";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
+import { ImageInput } from "@/components/ui/image-input";
 import { BLOCK_LABEL, WEEKDAYS, fmtDateTime } from "@/lib/format";
 import {
   addBlockAction, addOverrideAction, createBarberAction, deleteBlockAction, deleteOverrideAction,
@@ -9,9 +10,13 @@ import {
 
 export function NewBarberForm() {
   return (
-    <ActionForm action={createBarberAction} className="flex flex-wrap items-end gap-2">
-      <Field label="Novo profissional" className="min-w-60 flex-1"><Input name="name" required minLength={2} placeholder="Nome" /></Field>
-      <SubmitButton>Cadastrar</SubmitButton>
+    <ActionForm action={createBarberAction} className="grid gap-4 sm:grid-cols-2">
+      <Field label="Nome"><Input name="name" required minLength={2} maxLength={80} placeholder="Como aparece no site" /></Field>
+      <Field label="Especialidades" hint="Separe por vírgula. Ex.: Degradê, Barba"><Input name="specialties" /></Field>
+      <Field label="Apresentação (opcional)" className="sm:col-span-2"><Textarea name="bio" maxLength={400} /></Field>
+      <ImageInput name="photo" label="Foto de perfil (opcional)" aspect="aspect-[4/5]" removable={false} className="sm:col-span-2" hint="Retrato vertical funciona melhor. JPG, PNG ou WEBP até 12 MB." />
+      <p className="text-xs text-smoke sm:col-span-2">Na próxima tela, defina os serviços e o expediente: o profissional só aparece no agendamento depois disso.</p>
+      <div className="sm:col-span-2"><SubmitButton className="w-full sm:w-auto" pendingText="Cadastrando…">Cadastrar profissional</SubmitButton></div>
     </ActionForm>
   );
 }
@@ -27,14 +32,7 @@ export function BarberProfileForm({ b, canManage, users }: {
       <Field label="Instagram (URL)"><Input name="instagram_url" type="url" defaultValue={b.instagram_url ?? ""} /></Field>
       <Field label="Apresentação" className="sm:col-span-2"><Textarea name="bio" defaultValue={b.bio ?? ""} maxLength={400} /></Field>
       <Field label="Especialidades" hint="Separe por vírgula. Ex.: Degradê, Platinado" className="sm:col-span-2"><Input name="specialties" defaultValue={b.specialties.join(", ")} /></Field>
-      <Field label="Foto" hint="JPG, PNG ou WEBP até 8 MB">
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="block w-full min-h-11 text-sm text-smoke file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-steel file:px-4 file:text-bone desk:min-h-9 desk:file:min-h-9" />
-      </Field>
-      <div className="flex items-end gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {b.photo_url && <img src={b.photo_url} alt="" className="size-16 rounded-xl object-cover" />}
-        {b.photo_url && <Checkbox name="remove_photo" label="Remover foto" />}
-      </div>
+      <ImageInput name="photo" label="Foto de perfil" currentUrl={b.photo_url} aspect="aspect-[4/5]" className="sm:col-span-2" hint="Retrato vertical. JPG, PNG ou WEBP até 12 MB; otimizada automaticamente." />
       {canManage && (
         <>
           <Field label="Usuário de acesso ao painel" hint="Vincule para o barbeiro ver a própria agenda.">
@@ -43,11 +41,10 @@ export function BarberProfileForm({ b, canManage, users }: {
               {users.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}
             </Select>
           </Field>
-          <Field label="Ordem de exibição"><Input name="display_order" type="number" defaultValue={b.display_order} /></Field>
-          <Checkbox name="active" label="Ativo (aparece no site e recebe agendamentos)" defaultChecked={b.active} />
+          <div className="flex items-end"><Checkbox name="active" label="Ativo (aparece no site e recebe agendamentos)" defaultChecked={b.active} /></div>
         </>
       )}
-      <div className="sm:col-span-2"><SubmitButton>Salvar perfil</SubmitButton></div>
+      <div className="sm:col-span-2"><SubmitButton className="w-full sm:w-auto">Salvar perfil</SubmitButton></div>
     </ActionForm>
   );
 }

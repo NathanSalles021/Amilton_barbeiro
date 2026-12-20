@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { assertStaff } from "@/lib/auth";
-import { check, num, optStr, run, str } from "@/lib/admin/run";
-import { uploadMedia } from "@/lib/admin/upload";
+import { check, optStr, run, str } from "@/lib/admin/run";
+import { removeMedia, uploadMedia } from "@/lib/admin/upload";
+import { moveRow } from "@/lib/admin/reorder";
 import { localToIso } from "@/lib/format";
 import type { ActionResult, BlockKind } from "@/lib/types";
 
@@ -18,9 +19,16 @@ export async function createBarberAction(_: ActionResult | null, fd: FormData): 
     const sb = await createClient();
     const name = str(fd, "name");
     if (name.length < 2) throw new Error("Informe o nome do profissional.");
-    const row = check(await sb.from("barbers").insert({ name }).select("id").single()) as { id: string };
+    // Novo profissional entra no fim da lista do site; fica ATIVO, mas só recebe agendamentos
+    // depois de ter serviços e horários definidos (a busca de horários exige os dois).
+    const { data: last } = await sb.from("barbers").select("display_order").order("display_order", { ascending: false }).limit(1).maybeSingle();
+    const photo = await uploadMedia(fd.get("photo"), "barbers");
+    const row = check(await sb.from("barbers").insert({
+      name, bio: optStr(fd, "bio"), specialties: list(str(fd, "specialties")), photo_path: photo,
+      display_order: (last?.display_order ?? 0) + 10,
+    }).select("id").single()) as { id: string };
     id = row.id;
-  });
+  }, { revalidate: ["/admin", "/"] });
   if (r.ok && id) redirect(`/admin/profissionais/${id}`);
   return r;
 }
@@ -31,20 +39,38 @@ export async function updateBarberAction(_: ActionResult | null, fd: FormData) {
     const id = uuid(str(fd, "id"));
     if (!staff.can("barbers.manage") && staff.barberId !== id) throw new Error("FORBIDDEN");
     const sb = await createClient();
+    const { data: old } = await sb.from("barbers").select("photo_path").eq("id", id).maybeSingle();
     const photo = await uploadMedia(fd.get("photo"), "barbers");
     const patch: Record<string, unknown> = {
       name: str(fd, "name"), bio: optStr(fd, "bio"), specialties: list(str(fd, "specialties")),
       instagram_url: optStr(fd, "instagram_url"),
     };
+    if (patch.name === "" || String(patch.name).length < 2) throw new Error("Informe o nome do profissional.");
     if (photo) patch.photo_path = photo;
-    if (fd.get("remove_photo") === "on") patch.photo_path = null;
+    else if (fd.get("remove_photo") === "on") patch.photo_path = null;
     if (staff.can("barbers.manage")) {
       patch.active = fd.get("active") === "on";
-      patch.display_order = num(fd, "display_order") ?? 0;
       patch.profile_id = optStr(fd, "profile_id");
     }
     check(await sb.from("barbers").update(patch).eq("id", id));
+    if ("photo_path" in patch && old?.photo_path) await removeMedia(old.photo_path);
   }, { revalidate: ["/admin", "/"], message: "Perfil salvo." });
+}
+
+export async function moveBarberAction(_: ActionResult | null, fd: FormData) {
+  return run(async () => {
+    await assertStaff("barbers.manage");
+    await moveRow("barbers", uuid(str(fd, "id")), str(fd, "dir") === "up" ? "up" : "down");
+  }, { revalidate: ["/admin", "/"], message: "Ordem atualizada." });
+}
+
+/** Desativar NÃO exclui: agendamentos e histórico do profissional são preservados. */
+export async function toggleBarberAction(_: ActionResult | null, fd: FormData) {
+  return run(async () => {
+    await assertStaff("barbers.manage");
+    const sb = await createClient();
+    check(await sb.from("barbers").update({ active: str(fd, "active") === "1" }).eq("id", uuid(str(fd, "id"))));
+  }, { revalidate: ["/admin", "/"], message: "Disponibilidade do profissional atualizada." });
 }
 
 export async function setBarberServicesAction(_: ActionResult | null, fd: FormData) {

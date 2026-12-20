@@ -5,14 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { fmtDateTime } from "@/lib/format";
 import { compactInputCls } from "@/components/ui/field";
+import { AUDIT_ACTION, AUDIT_ENTITY } from "@/lib/admin/audit-labels";
 
 export const metadata = { title: "Histórico de alterações" };
-const ENTITY: Record<string, string> = {
-  appointments: "Agendamento", payments: "Pagamento", customers: "Cliente", barbers: "Profissional", services: "Serviço",
-  barber_services: "Serviço x profissional", working_hours: "Expediente", schedule_blocks: "Bloqueio", schedule_overrides: "Horário excepcional",
-  shop_settings: "Configurações", profiles: "Usuário", admin_permissions: "Permissão", gallery_images: "Galeria", reviews: "Avaliação", payment_receipts: "Comprovante",
-};
-const ACTION: Record<string, string> = { insert: "criou", update: "alterou", delete: "excluiu" };
+const ENTITY = AUDIT_ENTITY;
+const ACTION = AUDIT_ACTION;
 
 function diff(o: Record<string, unknown> | null, n: Record<string, unknown> | null) {
   if (!o || !n) return null;

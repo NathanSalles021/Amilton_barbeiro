@@ -1,7 +1,7 @@
 import { createPublicClient } from "./supabase/public";
 import type { Barber, Service, ShopSettings } from "./types";
 
-export interface GalleryImage { id: string; image_path: string; caption: string | null; barber_id: string | null }
+export interface GalleryImage { id: string; image_path: string; caption: string | null; description: string | null; barber_id: string | null }
 export interface Review {
   id: string; author_name: string; rating: number | null; body: string;
   source: string; source_url: string | null; review_date: string | null;
@@ -23,7 +23,7 @@ export async function getPublicData(): Promise<PublicData | null> {
     sb.from("barbers").select("*").eq("active", true).order("display_order").order("name"),
     sb.from("services").select("*").eq("active", true).order("display_order").order("name"),
     sb.from("barber_services").select("barber_id, service_id"),
-    sb.from("gallery_images").select("id, image_path, caption, barber_id").eq("published", true).order("display_order").limit(24),
+    sb.from("gallery_images").select("id, image_path, caption, description, barber_id").eq("published", true).order("display_order").limit(24),
     sb.from("reviews").select("id, author_name, rating, body, source, source_url, review_date").eq("published", true)
       .order("review_date", { ascending: false, nullsFirst: false }).limit(12),
   ]);

@@ -10,6 +10,7 @@ import { mediaUrl } from "@/lib/storage";
 import type { Barber } from "@/lib/types";
 import { BarberProfileForm, BarberServicesForm, BlocksForm, HoursForm, OverridesForm } from "../forms";
 import { localDateKey, localToIso } from "@/lib/format";
+import { AddGalleryForm } from "../../conteudo/forms";
 
 export const metadata = { title: "Profissional" };
 
@@ -23,7 +24,8 @@ export default async function BarberPage({ params }: { params: Promise<{ id: str
 
   const sb = await createClient();
   const today = localDateKey();
-  const [{ data: b }, services, { data: links }, { data: hours }, { data: overrides }, { data: blocks }, { data: users }] = await Promise.all([
+  const canContent = staff.can("content.manage");
+  const [{ data: b }, services, { data: links }, { data: hours }, { data: overrides }, { data: blocks }, { data: users }, { data: photos }] = await Promise.all([
     sb.from("barbers").select("*").eq("id", id).maybeSingle(),
     listServices(),
     sb.from("barber_services").select("service_id").eq("barber_id", id),
@@ -31,6 +33,7 @@ export default async function BarberPage({ params }: { params: Promise<{ id: str
     sb.from("schedule_overrides").select("id, date, start_time, end_time, note").eq("barber_id", id).gte("date", today).order("date"),
     sb.from("schedule_blocks").select("id, kind, starts_at, ends_at, reason").eq("barber_id", id).gte("ends_at", localToIso(today, "00:00")).order("starts_at"),
     canManage ? sb.from("profiles").select("id, full_name").eq("role", "barber").eq("active", true) : Promise.resolve({ data: [] }),
+    canContent ? sb.from("gallery_images").select("id, image_path, caption, published").eq("barber_id", id).order("display_order") : Promise.resolve({ data: [] }),
   ]);
   if (!b) notFound();
   const barber = b as Barber;
@@ -63,6 +66,24 @@ export default async function BarberPage({ params }: { params: Promise<{ id: str
             <Card><h2 className="mb-4 font-semibold">Folgas, férias e bloqueios</h2><BlocksForm barberId={id} items={(blocks ?? []) as never} /></Card>
             <Card><h2 className="mb-4 font-semibold">Horários excepcionais</h2><OverridesForm id={id} items={overrides ?? []} /></Card>
           </>
+        )}
+        {canContent && (
+          <Card className="xl:col-span-2">
+            <h2 className="font-semibold">Fotos de trabalho</h2>
+            <p className="mb-4 text-sm text-smoke">Aparecem na galeria do site e no cartão de {barber.name}. Edite, ordene ou oculte em <Link href="/admin/conteudo" className="text-gold-light underline">Galeria</Link>.</p>
+            {(photos ?? []).length > 0 && (
+              <ul className="mb-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
+                {(photos ?? []).map((p) => (
+                  <li key={p.id} className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={mediaUrl(p.image_path)!} alt={p.caption ?? ""} className={`aspect-square w-full rounded-lg object-cover ${p.published ? "" : "opacity-50"}`} />
+                    {!p.published && <span className="absolute left-1 top-1 rounded bg-amber-400 px-1.5 text-xs font-semibold text-ink">Rascunho</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <AddGalleryForm barbers={[]} fixedBarberId={id} />
+          </Card>
         )}
       </div>
     </>
